@@ -952,6 +952,25 @@
                 color: #881337 !important;
             }
             .table-wrap { overflow: visible !important; }
+            table { page-break-inside: auto; }
+            thead { display: table-header-group; }
+            tr { page-break-inside: avoid; break-inside: avoid; }
+            .report-photo-thumb {
+                width: 48px !important;
+                height: 48px !important;
+                object-fit: cover;
+                border: 1px solid #94a3b8;
+            }
+        }
+        .report-photo-thumb {
+            width: 56px;
+            height: 56px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            display: block;
+            margin: 0 auto 3px;
         }
     </style>
 </head>
@@ -1530,9 +1549,10 @@
         };
 
         const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbw33rU_6iHxCMnsB-Uraf87ADvlK7zaK_Taqw8o4vFWWrPNNBdJHaUZPoKMZfyhlIiJ/exec';
+        const DEFAULT_GDRIVE_FOLDER_ID = '1u5xSquk1sMMYJsYgHsHsoKsbYe4v9OIC';
 
         const OFFICIAL_2026_HOLIDAYS = {
-            '2026-01-02': 'วันหยุดราชการกรณีพิเศษ',
+            '2026-01-02': 'วันหยุดทำการเพิ่มเป็นกรณีพิเศษ (มติ ครม.)',
             '2026-03-03': 'วันมาฆบูชา',
             '2026-05-13': 'วันพืชมงคล',
             '2026-05-31': 'วันวิสาขบูชา',
@@ -1540,8 +1560,21 @@
             '2026-07-29': 'วันอาสาฬหบูชา',
             '2026-07-30': 'วันเข้าพรรษา',
             '2026-12-07': 'วันหยุดชดเชยวันพ่อแห่งชาติ',
-            '2026-12-16': 'วันหยุดราชการกรณีพิเศษ'
+            '2026-12-16': 'วันหยุดราชการกรณีพิเศษ (พระราชพิธีถวายพระเพลิงพระบรมศพ พระบรมราชชนนีพันปีหลวง)'
         };
+
+        const OFFICIAL_2027_HOLIDAYS = {
+            '2027-02-21': 'วันมาฆบูชา',
+            '2027-02-22': 'วันหยุดชดเชยวันมาฆบูชา',
+            '2027-05-20': 'วันวิสาขบูชา',
+            '2027-07-18': 'วันอาสาฬหบูชา',
+            '2027-07-19': 'วันเข้าพรรษา',
+            '2027-07-20': 'วันหยุดชดเชยวันอาสาฬหบูชา',
+            '2027-10-25': 'วันหยุดชดเชยวันปิยมหาราช',
+            '2027-12-06': 'วันหยุดชดเชยวันพ่อแห่งชาติ'
+        };
+
+        const OFFICIAL_SPECIAL_HOLIDAYS = Object.assign({}, OFFICIAL_2026_HOLIDAYS, OFFICIAL_2027_HOLIDAYS);
 
         const FIXED_THAI_HOLIDAYS = {
             '01-01': 'วันขึ้นปีใหม่',
@@ -1550,8 +1583,8 @@
             '04-14': 'วันสงกรานต์',
             '04-15': 'วันสงกรานต์',
             '05-04': 'วันฉัตรมงคล',
-            '06-03': 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี',
-            '07-28': 'วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว',
+            '06-03': 'วันเฉลิมพระชนมพรรษาพระราชินี',
+            '07-28': 'วันเฉลิมพระชนมพรรษา ร.10',
             '08-12': 'วันแม่แห่งชาติ',
             '10-13': 'วันนวมินทรมหาราช',
             '10-23': 'วันปิยมหาราช',
@@ -1559,7 +1592,18 @@
             '12-10': 'วันรัฐธรรมนูญ',
             '12-31': 'วันสิ้นปี'
         };
-        const DEFAULT_INSPECTORS = [];
+
+        const DEFAULT_INSPECTORS = [
+            { name: 'นายธนวัฒ โชคชัย', position: 'เจ้าพนักงานธุรการ' },
+            { name: 'นายเจษฎา ลิ้มเจริณ', position: 'เจ้าพนักงานสรรพากรชำนาญงาน' }
+        ];
+
+        const DEFAULT_HEAD_OFFICER = {
+            name: 'นางสาวณัฏฐณิชา ทุ่งฤทธิ์',
+            position: 'สรรพากรอำเภอ'
+        };
+
+        const DEFAULT_DAILY_INSPECTOR = 'นายธนวัฒ โชคชัย (เจ้าพนักงานธุรการ)';
 
         const SAMPLE_INSPECTOR_NAMES = [
             'นายสมชาย รักบริการ',
@@ -1589,19 +1633,15 @@
         ];
 
         const DEFAULT_ITEMS = [
-            // หมวดที่ 1: ระบบเครือข่ายและอินเทอร์เน็ต
             { id: 'it-1', category: CATEGORIES[0], name: 'อินเทอร์เน็ต / LAN / VPN กรมสรรพากร' },
             { id: 'it-2', category: CATEGORIES[0], name: 'Wi-Fi จุดบริการประชาชน' },
             { id: 'it-3', category: CATEGORIES[0], name: 'อุปกรณ์กระจายสัญญาณ (Router / Switch)' },
-            // หมวดที่ 2: คอมพิวเตอร์และอุปกรณ์ต่อพ่วง
             { id: 'it-4', category: CATEGORIES[1], name: 'คอมพิวเตอร์ช่องบริการ 1–8' },
             { id: 'it-5', category: CATEGORIES[1], name: 'คอมพิวเตอร์จุดบริการประชาชน (Self-Service)' },
             { id: 'it-6', category: CATEGORIES[1], name: 'เครื่องพิมพ์แบบและใบเสร็จ' },
             { id: 'it-7', category: CATEGORIES[1], name: 'เครื่องสแกนเนอร์และเครื่องอ่านบัตรประชาชน' },
-            // หมวดที่ 3: ระบบสารสนเทศหลัก
             { id: 'it-8', category: CATEGORIES[2], name: 'ระบบรับแบบออนไลน์ (e-Filing / D-MyTax)' },
             { id: 'it-9', category: CATEGORIES[2], name: 'ระบบคิว (Buayai RD-Q) และจอแสดงผล' },
-            // หมวดที่ 4: ระบบไฟฟ้าและสิ่งแวดล้อม
             { id: 'it-10', category: CATEGORIES[3], name: 'ระบบไฟฟ้าหลักและปลั๊กพ่วง' },
             { id: 'it-11', category: CATEGORIES[3], name: 'เครื่องสำรองไฟ (UPS)' },
             { id: 'it-12', category: CATEGORIES[3], name: 'เครื่องปรับอากาศห้องบริการและห้องอุปกรณ์' }
@@ -1635,10 +1675,10 @@
         /* ================= APP STATE ================= */
         let items = [];
         let inspectors = [];
-        let headOfficer = { name: '', position: 'สรรพากรอำเภอ' };
+        let headOfficer = { ...DEFAULT_HEAD_OFFICER };
         let logs = [];
         let incidents = [];
-        let gdrive = { url: '', folderId: '' };
+        let gdrive = { url: DEFAULT_GSHEET_URL, folderId: DEFAULT_GDRIVE_FOLDER_ID };
         let gsheetUrl = DEFAULT_GSHEET_URL;
         let customHolidays = {};
 
@@ -1750,7 +1790,7 @@
             const dow = d.getDay();
             const isWeekend = (dow === 0 || dow === 6);
             const mmdd = dateStr.slice(5, 10);
-            const holidayName = customHolidays[dateStr] || OFFICIAL_2026_HOLIDAYS[dateStr] || FIXED_THAI_HOLIDAYS[mmdd] || '';
+            const holidayName = customHolidays[dateStr] || OFFICIAL_SPECIAL_HOLIDAYS[dateStr] || FIXED_THAI_HOLIDAYS[mmdd] || '';
             if (holidayName) {
                 return { isWeekend, isHoliday: true, label: holidayName };
             }
@@ -1758,6 +1798,37 @@
                 return { isWeekend: true, isHoliday: false, label: dow === 0 ? 'วันอาทิตย์' : 'วันเสาร์' };
             }
             return { isWeekend: false, isHoliday: false, label: '' };
+        }
+
+        function resizeImageFile(file, maxSize = 640) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = reject;
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onerror = reject;
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxSize || h > maxSize) {
+                            if (w > h) {
+                                h = Math.round((h * maxSize) / w);
+                                w = maxSize;
+                            } else {
+                                w = Math.round((w * maxSize) / h);
+                                h = maxSize;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', 0.8));
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
         }
 
         function loadAllData() {
@@ -1768,15 +1839,26 @@
             }
 
             inspectors = normalizeInspectors(readStorage(STORAGE_KEYS.inspectors, null));
-            const filteredInspectors = inspectors.filter(ins => !SAMPLE_INSPECTOR_NAMES.includes(ins.name));
-            if (filteredInspectors.length !== inspectors.length) {
-                inspectors = filteredInspectors;
-                writeStorage(STORAGE_KEYS.inspectors, inspectors);
-            }
+            inspectors = inspectors.filter(ins => !SAMPLE_INSPECTOR_NAMES.includes(ins.name));
+
+            DEFAULT_INSPECTORS.forEach(defIns => {
+                if (!inspectors.some(i => i.name === defIns.name)) {
+                    inspectors.push({ ...defIns });
+                }
+            });
+            inspectors.sort((a, b) => {
+                if (a.name === 'นายธนวัฒ โชคชัย') return -1;
+                if (b.name === 'นายธนวัฒ โชคชัย') return 1;
+                return 0;
+            });
+            writeStorage(STORAGE_KEYS.inspectors, inspectors);
 
             const savedHead = readStorage(STORAGE_KEYS.headOfficer, null);
-            if (savedHead && typeof savedHead === 'object') {
-                headOfficer = { name: savedHead.name || '', position: savedHead.position || 'สรรพากรอำเภอ' };
+            if (savedHead && typeof savedHead === 'object' && savedHead.name) {
+                headOfficer = { name: savedHead.name, position: savedHead.position || 'สรรพากรอำเภอ' };
+            } else {
+                headOfficer = { ...DEFAULT_HEAD_OFFICER };
+                writeStorage(STORAGE_KEYS.headOfficer, headOfficer);
             }
 
             logs = readStorage(STORAGE_KEYS.logs, null);
@@ -1793,7 +1875,10 @@
 
             incidents = readStorage(STORAGE_KEYS.incidents, []);
             if (!Array.isArray(incidents)) incidents = [];
-            gdrive = readStorage(STORAGE_KEYS.gdrive, { url: '', folderId: '' });
+            gdrive = readStorage(STORAGE_KEYS.gdrive, { url: DEFAULT_GSHEET_URL, folderId: DEFAULT_GDRIVE_FOLDER_ID });
+            if (!gdrive || typeof gdrive !== 'object') gdrive = {};
+            if (!gdrive.folderId) gdrive.folderId = DEFAULT_GDRIVE_FOLDER_ID;
+            if (!gdrive.url) gdrive.url = DEFAULT_GSHEET_URL;
             gsheetUrl = readStorage(STORAGE_KEYS.gsheet, DEFAULT_GSHEET_URL) || DEFAULT_GSHEET_URL;
             customHolidays = readStorage(STORAGE_KEYS.customHolidays, {});
 
@@ -1804,13 +1889,12 @@
         }
 
         function runAutoFill2026(showFeedback) {
-            const defaultInspector = inspectors.length > 0 ? formatInspectorLabel(inspectors[0]) : '-';
-            // ลบข้อมูลเดิมในช่วง ม.ค. - พ.ย. 2569 เพื่อเขียนทับทั้งหมด (รวมถึงลบวันที่เคยบันทึกตรงวันหยุดราชการ)
+            const defaultInspector = DEFAULT_DAILY_INSPECTOR;
             logs = logs.filter(l => !(l.date >= '2026-01-01' && l.date <= '2026-11-30'));
             let added = 0;
 
-            const cur = new Date(2026, 0, 1); // 1 ม.ค. 2569
-            const end = new Date(2026, 10, 30); // 30 พ.ย. 2569
+            const cur = new Date(2026, 0, 1);
+            const end = new Date(2026, 10, 30);
 
             while (cur <= end) {
                 const dateStr = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
@@ -1942,6 +2026,166 @@
             });
         }
 
+        function updateDailySummaryPills() {
+            const el = document.getElementById('daily-summary-pills');
+            if (!el) return;
+            let n = 0, w = 0, i = 0, u = 0;
+            items.forEach(it => {
+                const st = (currentChecks[it.id] || {}).status;
+                if (st === 'normal') n++;
+                else if (st === 'watch') w++;
+                else if (st === 'issue') i++;
+                else u++;
+            });
+            el.innerHTML = `
+                <span class="pill pill-normal">ปกติ ${n}</span>
+                <span class="pill pill-watch">เฝ้าระวัง ${w}</span>
+                <span class="pill pill-issue">พบปัญหา ${i}</span>
+                ${u > 0 ? `<span class="pill pill-weekend">ยังไม่ระบุ ${u}</span>` : ''}
+            `;
+        }
+
+        function setItemStatus(itemId, status) {
+            if (!currentChecks[itemId]) {
+                currentChecks[itemId] = { status: '', note: '', fix: '', followUpStatus: 'pending', updatedAt: '', photo: '', driveUrl: '' };
+            }
+            currentChecks[itemId].status = status;
+            currentChecks[itemId].updatedAt = getNowTimeStr();
+            if (status === 'normal') {
+                currentChecks[itemId].followUpStatus = 'resolved';
+            } else if (!currentChecks[itemId].followUpStatus) {
+                currentChecks[itemId].followUpStatus = 'pending';
+            }
+            renderChecklist();
+        }
+
+        function updateItemField(itemId, field, value) {
+            if (!currentChecks[itemId]) return;
+            currentChecks[itemId][field] = value;
+            currentChecks[itemId].updatedAt = getNowTimeStr();
+        }
+
+        function setItemFollowUp(itemId, status) {
+            if (!currentChecks[itemId]) return;
+            currentChecks[itemId].followUpStatus = status;
+            currentChecks[itemId].updatedAt = getNowTimeStr();
+            renderChecklist();
+        }
+
+        async function handleItemPhotoSelect(itemId, event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await resizeImageFile(file, 640);
+                if (!currentChecks[itemId]) return;
+                currentChecks[itemId].photo = dataUrl;
+                currentChecks[itemId].driveUrl = '';
+                renderChecklist();
+                showToast('แนบรูปถ่ายหลักฐานแล้ว', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+            }
+        }
+
+        function clearItemPhoto(itemId) {
+            if (!currentChecks[itemId]) return;
+            currentChecks[itemId].photo = '';
+            currentChecks[itemId].driveUrl = '';
+            renderChecklist();
+        }
+
+        function markAllNormal() {
+            items.forEach(it => {
+                if (!currentChecks[it.id]) currentChecks[it.id] = { status: '', note: '', fix: '', followUpStatus: 'resolved', updatedAt: '', photo: '', driveUrl: '' };
+                currentChecks[it.id].status = 'normal';
+                currentChecks[it.id].followUpStatus = 'resolved';
+                currentChecks[it.id].updatedAt = getNowTimeStr();
+            });
+            renderChecklist();
+            showToast('ตั้งค่าทุกรายการเป็น "ปกติ" แล้ว', 'success');
+        }
+
+        function clearCurrentForm() {
+            resetCurrentChecks();
+            renderChecklist();
+            showToast('ล้างค่าบนหน้าจอแล้ว');
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            if (!container) return;
+
+            const iconNormal = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>`;
+            const iconWatch = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>`;
+            const iconIssue = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>`;
+
+            let html = '';
+            CATEGORIES.forEach(cat => {
+                const catItems = items.filter(it => it.category === cat);
+                if (catItems.length === 0) return;
+
+                html += `<div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">${escapeHtml(cat)}</h3>
+                        <span class="pill pill-header">${catItems.length} รายการ</span>
+                    </div>
+                    <div class="card-body">`;
+
+                catItems.forEach(it => {
+                    const c = currentChecks[it.id] || { status: '', note: '', fix: '', followUpStatus: 'pending', photo: '', driveUrl: '' };
+                    const rowCls = c.status === 'watch' ? 'st-watch' : (c.status === 'issue' ? 'st-issue' : '');
+                    const showDetail = (c.status === 'watch' || c.status === 'issue');
+
+                    html += `<div class="check-item ${rowCls}">
+                        <div class="check-row">
+                            <div class="check-name">${escapeHtml(it.name)}</div>
+                            <div class="status-btns">
+                                <button type="button" class="st-btn normal ${c.status === 'normal' ? 'active' : ''}" onclick="setItemStatus('${it.id}','normal')">${iconNormal}<span>ปกติ</span></button>
+                                <button type="button" class="st-btn watch ${c.status === 'watch' ? 'active' : ''}" onclick="setItemStatus('${it.id}','watch')">${iconWatch}<span>เฝ้าระวัง</span></button>
+                                <button type="button" class="st-btn issue ${c.status === 'issue' ? 'active' : ''}" onclick="setItemStatus('${it.id}','issue')">${iconIssue}<span>พบปัญหา</span></button>
+                            </div>
+                        </div>`;
+
+                    if (showDetail) {
+                        html += `<div class="issue-detail-box">
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>รายละเอียดปัญหาที่พบ</label>
+                                    <textarea rows="2" placeholder="ระบุอาการหรือสาเหตุที่พบ..." oninput="updateItemField('${it.id}','note',this.value)">${escapeHtml(c.note || '')}</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>การแจ้งซ่อม / การแก้ไขเบื้องต้น</label>
+                                    <textarea rows="2" placeholder="ระบุแนวทางแก้ไขหรือการประสานงาน..." oninput="updateItemField('${it.id}','fix',this.value)">${escapeHtml(c.fix || '')}</textarea>
+                                </div>
+                            </div>
+                            <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                                <div class="followup-toggle">
+                                    <button type="button" class="chip-btn ${c.followUpStatus !== 'resolved' ? 'active' : ''}" onclick="setItemFollowUp('${it.id}','pending')">รอดำเนินการ</button>
+                                    <button type="button" class="chip-btn ${c.followUpStatus === 'resolved' ? 'active' : ''}" onclick="setItemFollowUp('${it.id}','resolved')">แก้ไขเรียบร้อยแล้ว</button>
+                                </div>
+                                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                                    <label class="btn btn-light btn-sm" style="cursor:pointer;">
+                                        <span>แนบรูปหลักฐาน</span>
+                                        <input type="file" accept="image/*" style="display:none;" onchange="handleItemPhotoSelect('${it.id}',event)">
+                                    </label>
+                                    ${c.photo ? `<img src="${c.photo}" class="photo-thumb" alt="หลักฐาน" onclick="openImgModal('${c.photo}','${escapeHtml(c.driveUrl || '')}')">` : ''}
+                                    ${c.photo && !c.driveUrl && (gdrive.url || gsheetUrl) ? `<button type="button" class="btn btn-navy btn-sm" onclick="uploadItemPhotoToDrive('${it.id}')">เก็บใน Google Drive</button>` : ''}
+                                    ${c.driveUrl ? `<a href="${escapeHtml(c.driveUrl)}" target="_blank" class="pill pill-resolved">เก็บใน Google Drive แล้ว</a>` : ''}
+                                    ${c.photo ? `<button type="button" class="btn btn-red btn-sm" onclick="clearItemPhoto('${it.id}')">ลบรูป</button>` : ''}
+                                </div>
+                            </div>
+                        </div>`;
+                    }
+                    html += `</div>`;
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+            updateDailySummaryPills();
+        }
+
         function shiftDate(delta) {
             const inp = document.getElementById('check-date');
             const d = inp.value ? new Date(inp.value + 'T00:00:00') : new Date();
@@ -2016,6 +2260,7 @@
 
         function renderInspectorDropdown() {
             const sel = document.getElementById('inspector-select');
+            if (!sel) return;
             const cur = sel.value;
             if (inspectors.length === 0) {
                 sel.innerHTML = `<option value="">-- กรุณาเพิ่มรายชื่อเจ้าหน้าที่ในหน้าตั้งค่า --</option>`;
@@ -2025,172 +2270,10 @@
                 const label = formatInspectorLabel(ins);
                 return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
             }).join('');
-            if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
-        }
-
-        function renderChecklist() {
-            const container = document.getElementById('checklist-container');
-            let html = '';
-            CATEGORIES.forEach(cat => {
-                const catItems = items.filter(it => it.category === cat);
-                if (catItems.length === 0) return;
-                html += `<div class="card">
-                    <div class="card-header">
-                        <h3 class="card-title">${escapeHtml(cat)}</h3>
-                        <span class="pill pill-header">${catItems.length} รายการ</span>
-                    </div>
-                    <div class="card-body">`;
-                catItems.forEach(it => {
-                    const c = currentChecks[it.id] || { status: '', note: '', fix: '', followUpStatus: 'pending', updatedAt: '', photo: '', driveUrl: '' };
-                    const isProb = c.status === 'watch' || c.status === 'issue';
-                    html += `<div class="check-item ${c.status === 'watch' ? 'st-watch' : c.status === 'issue' ? 'st-issue' : ''}">
-                        <div class="check-row">
-                            <div class="check-name">${escapeHtml(it.name)}</div>
-                            <div class="status-btns">
-                                <button type="button" class="st-btn normal ${c.status === 'normal' ? 'active' : ''}" onclick="setItemStatus('${it.id}','normal')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
-                                    <span>ปกติ</span>
-                                </button>
-                                <button type="button" class="st-btn watch ${c.status === 'watch' ? 'active' : ''}" onclick="setItemStatus('${it.id}','watch')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                                    <span>เฝ้าระวัง</span>
-                                </button>
-                                <button type="button" class="st-btn issue ${c.status === 'issue' ? 'active' : ''}" onclick="setItemStatus('${it.id}','issue')">
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
-                                    <span>พบปัญหา</span>
-                                </button>
-                            </div>
-                        </div>`;
-                    if (isProb) {
-                        html += `<div class="issue-detail-box">
-                            <div class="grid-2">
-                                <div class="form-group">
-                                    <label>รายละเอียดปัญหาที่พบ</label>
-                                    <textarea rows="2" placeholder="ระบุอาการหรือปัญหาที่เกิด..." oninput="updateCheckField('${it.id}','note',this.value)">${escapeHtml(c.note)}</textarea>
-                                </div>
-                                <div class="form-group">
-                                    <label>การแจ้ง / การแก้ไขเบื้องต้น</label>
-                                    <textarea rows="2" placeholder="ระบุผู้รับแจ้งหรือวิธีแก้ไข..." oninput="updateCheckField('${it.id}','fix',this.value)">${escapeHtml(c.fix)}</textarea>
-                                </div>
-                            </div>
-                            <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-                                <div class="followup-toggle">
-                                    <button type="button" class="btn btn-sm ${c.followUpStatus !== 'resolved' ? 'btn-amber' : 'btn-light'}" onclick="setFollowUp('${it.id}','pending')">รอดำเนินการ/รอแก้ไข</button>
-                                    <button type="button" class="btn btn-sm ${c.followUpStatus === 'resolved' ? 'btn-green' : 'btn-light'}" onclick="setFollowUp('${it.id}','resolved')">แก้ไขเรียบร้อยแล้ว</button>
-                                </div>
-                                <span style="font-size:0.78rem; color:var(--text-muted);">อัปเดตล่าสุด: ${escapeHtml(c.updatedAt || '-')}</span>
-                            </div>
-                            <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
-                                <label class="btn btn-light btn-sm" style="cursor:pointer;">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
-                                    <span>แนบรูปถ่ายหลักฐาน</span>
-                                    <input type="file" accept="image/*" style="display:none;" onchange="handleItemPhotoSelect(event, '${it.id}')">
-                                </label>
-                                ${c.photo ? `<img src="${c.photo}" class="photo-thumb" alt="หลักฐาน" onclick="openImgModal('${c.photo}','${escapeHtml(c.driveUrl || '')}')">` : ''}
-                                ${c.photo && gdrive.url ? `<button type="button" class="btn btn-navy btn-sm" onclick="uploadItemPhotoToDrive('${it.id}')">อัปโหลดขึ้น Google Drive</button>` : ''}
-                                ${c.driveUrl ? `<a href="${escapeHtml(c.driveUrl)}" target="_blank" class="pill pill-resolved" style="text-decoration:none;">เก็บใน Google Drive แล้ว</a>` : ''}
-                            </div>
-                        </div>`;
-                    }
-                    html += `</div>`;
-                });
-                html += `</div></div>`;
-            });
-            container.innerHTML = html;
-            updateDailySummaryPills();
-        }
-
-        function updateDailySummaryPills() {
-            let n = 0, w = 0, i = 0, none = 0;
-            items.forEach(it => {
-                const st = (currentChecks[it.id] || {}).status;
-                if (st === 'normal') n++;
-                else if (st === 'watch') w++;
-                else if (st === 'issue') i++;
-                else none++;
-            });
-            document.getElementById('daily-summary-pills').innerHTML = `
-                <span class="pill pill-normal">ปกติ ${n}</span>
-                <span class="pill pill-watch">เฝ้าระวัง ${w}</span>
-                <span class="pill pill-issue">พบปัญหา ${i}</span>
-                ${none > 0 ? `<span class="pill" style="background:#e2e8f0;color:#334155;">ยังไม่เลือก ${none}</span>` : ''}
-            `;
-        }
-
-        function setItemStatus(itemId, status) {
-            if (!currentChecks[itemId]) currentChecks[itemId] = { followUpStatus: 'pending', note: '', fix: '', photo: '', driveUrl: '' };
-            currentChecks[itemId].status = status;
-            currentChecks[itemId].updatedAt = getNowTimeStr();
-            if (status === 'normal') currentChecks[itemId].followUpStatus = 'resolved';
-            else if (!currentChecks[itemId].followUpStatus) currentChecks[itemId].followUpStatus = 'pending';
-            renderChecklist();
-        }
-
-        function updateCheckField(itemId, field, value) {
-            if (!currentChecks[itemId]) return;
-            currentChecks[itemId][field] = value;
-            currentChecks[itemId].updatedAt = getNowTimeStr();
-        }
-
-        function setFollowUp(itemId, st) {
-            if (!currentChecks[itemId]) return;
-            currentChecks[itemId].followUpStatus = st;
-            currentChecks[itemId].updatedAt = getNowTimeStr();
-            renderChecklist();
-        }
-
-        function markAllNormal() {
-            items.forEach(it => {
-                currentChecks[it.id] = {
-                    ...(currentChecks[it.id] || {}),
-                    status: 'normal',
-                    followUpStatus: 'resolved',
-                    updatedAt: getNowTimeStr()
-                };
-            });
-            renderChecklist();
-            showToast('ตั้งค่าทุกรายการเป็น "ปกติ" แล้ว', 'success');
-        }
-
-        function clearCurrentForm() {
-            resetCurrentChecks();
-            renderChecklist();
-            showToast('ล้างค่าบนหน้าจอแล้ว');
-        }
-
-        function resizeImageFile(file, maxWidth = 640) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = e => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-                        const canvas = document.createElement('canvas');
-                        canvas.width = Math.round(img.width * scale);
-                        canvas.height = Math.round(img.height * scale);
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                        resolve(canvas.toDataURL('image/jpeg', 0.78));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function handleItemPhotoSelect(event, itemId) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            try {
-                const dataUrl = await resizeImageFile(file, 640);
-                currentChecks[itemId].photo = dataUrl;
-                currentChecks[itemId].updatedAt = getNowTimeStr();
-                renderChecklist();
-                showToast('แนบรูปถ่ายหลักฐานเรียบร้อยแล้ว', 'success');
-            } catch (err) {
-                showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+            if (cur && [...sel.options].some(o => o.value === cur)) {
+                sel.value = cur;
+            } else if ([...sel.options].some(o => o.value === DEFAULT_DAILY_INSPECTOR)) {
+                sel.value = DEFAULT_DAILY_INSPECTOR;
             }
         }
 
@@ -2231,14 +2314,19 @@
             if (gsheetUrl) {
                 syncRecordToSheet(record);
             }
+            const pendingPhotos = results.filter(r => r.photo && !r.driveUrl);
+            if (pendingPhotos.length > 0 && (gdrive.url || gsheetUrl)) {
+                pendingPhotos.forEach(r => uploadItemPhotoToDrive(r.itemId, true));
+            }
         }
 
+        /* ================= INCIDENTS ================= */
         function renderIncidentChips() {
             const wrap = document.getElementById('incident-chips');
             if (!wrap) return;
-            wrap.innerHTML = INCIDENT_TYPES.map(t =>
-                `<button type="button" class="chip-btn ${selectedIncidentType === t ? 'active' : ''}" onclick="selectIncidentType('${escapeHtml(t)}')">${escapeHtml(t)}</button>`
-            ).join('');
+            wrap.innerHTML = INCIDENT_TYPES.map(t => `
+                <button type="button" class="chip-btn ${selectedIncidentType === t ? 'active' : ''}" onclick="selectIncidentType('${escapeHtml(t)}')">${escapeHtml(t)}</button>
+            `).join('');
         }
 
         function selectIncidentType(type) {
@@ -2257,7 +2345,7 @@
                     prev.innerHTML = `<img src="${currentIncidentPhoto}" class="photo-thumb" alt="หลักฐาน" onclick="openImgModal('${currentIncidentPhoto}','')">
                         <button type="button" class="btn btn-red btn-sm" onclick="clearIncidentPhoto()">ลบรูป</button>`;
                 }
-                showToast('แนบรูปถ่ายเหตุการณ์พิเศษแล้ว', 'success');
+                showToast('แนบรูปเหตุการณ์พิเศษแล้ว', 'success');
             } catch (err) {
                 showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
             }
@@ -2265,10 +2353,13 @@
 
         function clearIncidentPhoto() {
             currentIncidentPhoto = '';
-            document.getElementById('inc-photo').value = '';
+            const inp = document.getElementById('inc-photo');
+            if (inp) inp.value = '';
             const prev = document.getElementById('inc-photo-preview');
-            prev.classList.add('hidden');
-            prev.innerHTML = '';
+            if (prev) {
+                prev.classList.add('hidden');
+                prev.innerHTML = '';
+            }
         }
 
         function saveIncident() {
@@ -2348,7 +2439,8 @@
                 currentIncidentPhoto = inc.photo;
                 const prev = document.getElementById('inc-photo-preview');
                 prev.classList.remove('hidden');
-                prev.innerHTML = `<img src="${inc.photo}" class="photo-thumb" onclick="openImgModal('${inc.photo}','${escapeHtml(inc.driveUrl || '')}')">`;
+                prev.innerHTML = `<img src="${inc.photo}" class="photo-thumb" onclick="openImgModal('${inc.photo}','${escapeHtml(inc.driveUrl || '')}')">
+                    <button type="button" class="btn btn-red btn-sm" onclick="clearIncidentPhoto()">ลบรูป</button>`;
             }
         }
 
@@ -2364,6 +2456,7 @@
             const date = document.getElementById('check-date').value || getTodayStr();
             const list = incidents.filter(x => x.date === date);
             const wrap = document.getElementById('daily-incidents-list');
+            if (!wrap) return;
             if (list.length === 0) {
                 wrap.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted); text-align:center; padding:8px;">ไม่มีเหตุการณ์ไม่คาดฝันในวันนี้</div>`;
                 return;
@@ -2610,7 +2703,6 @@
                 <div class="kpi-card indigo"><div class="kpi-val">${mInc.length}</div><div class="kpi-label">เหตุการณ์ไม่คาดฝัน</div></div>
             `;
 
-            // Matrix table
             let headerDays = '';
             const dayInfoMap = {};
             const monthHolidayNotes = [];
@@ -2668,7 +2760,6 @@
                     : '';
             }
 
-            // Monthly issues table
             const mIssues = [];
             mLogs.forEach(l => (l.results || []).forEach(r => {
                 if (r.status === 'watch' || r.status === 'issue') {
@@ -2679,26 +2770,34 @@
                         status: r.status === 'issue' ? 'พบปัญหา' : 'เฝ้าระวัง',
                         note: r.note || '-',
                         fix: r.fix || '-',
-                        follow: r.followUpStatus === 'resolved' ? 'แก้ไขเรียบร้อยแล้ว' : 'รอดำเนินการ'
+                        follow: r.followUpStatus === 'resolved' ? 'แก้ไขเรียบร้อยแล้ว' : 'รอดำเนินการ',
+                        photo: r.photo || '',
+                        driveUrl: r.driveUrl || ''
                     });
                 }
             }));
             mIssues.sort((a, b) => a.date.localeCompare(b.date));
 
+            const renderReportPhotoCell = (photo, driveUrl) => {
+                if (!photo && !driveUrl) return '<span style="color:#94a3b8;">-</span>';
+                return `<div style="text-align:center;">
+                    ${photo ? `<img src="${photo}" class="report-photo-thumb" alt="หลักฐาน" onclick="openImgModal('${photo}','${escapeHtml(driveUrl || '')}')">` : ''}
+                    ${driveUrl ? `<a href="${escapeHtml(driveUrl)}" target="_blank" style="font-size:0.7rem; color:#1e3a8a; text-decoration:underline; display:inline-block;">เปิดรูปใน Drive</a>` : `<span style="font-size:0.68rem; color:#64748b;">แนบแล้ว</span>`}
+                </div>`;
+            };
+
             document.getElementById('mr-issues-wrap').innerHTML = mIssues.length === 0
                 ? `<div style="padding:10px; text-align:center; color:#64748b; border:1px solid #cbd5e1;">ไม่มีรายการเฝ้าระวังหรือพบปัญหาในเดือนนี้</div>`
-                : `<table><thead><tr><th>วันที่</th><th>รายการ</th><th>ระดับ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>สถานะ</th></tr></thead><tbody>` +
-                  mIssues.map(x => `<tr><td>${formatThaiDate(x.date)}</td><td>${escapeHtml(x.item)}</td><td>${x.status}</td><td>${escapeHtml(x.note)}</td><td>${escapeHtml(x.fix)}</td><td>${x.follow}</td></tr>`).join('') +
+                : `<table><thead><tr><th>วันที่</th><th>รายการ</th><th>ระดับ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>สถานะ</th><th style="width:92px; text-align:center;">รูปภาพหลักฐาน</th></tr></thead><tbody>` +
+                  mIssues.map(x => `<tr><td>${formatThaiDate(x.date)}</td><td>${escapeHtml(x.item)}</td><td>${x.status}</td><td>${escapeHtml(x.note)}</td><td>${escapeHtml(x.fix)}</td><td>${x.follow}</td><td style="text-align:center;">${renderReportPhotoCell(x.photo, x.driveUrl)}</td></tr>`).join('') +
                   `</tbody></table>`;
 
-            // Monthly incidents table
             document.getElementById('mr-incidents-wrap').innerHTML = mInc.length === 0
                 ? `<div style="padding:10px; text-align:center; color:#64748b; border:1px solid #cbd5e1;">ไม่มีเหตุการณ์ไม่คาดฝันในเดือนนี้</div>`
-                : `<table><thead><tr><th>วันที่</th><th>ประเภทเหตุการณ์</th><th>ช่วงเวลา</th><th>ผลกระทบ</th><th>การแก้ไข/ประสานงาน</th><th>สถานะ</th></tr></thead><tbody>` +
-                  mInc.map(x => `<tr><td>${formatThaiDate(x.date)}</td><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.time || '-')}</td><td>${escapeHtml(x.impact || '-')}</td><td>${escapeHtml(x.action || '-')}</td><td>${x.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ'}</td></tr>`).join('') +
+                : `<table><thead><tr><th>วันที่</th><th>ประเภทเหตุการณ์</th><th>ช่วงเวลา</th><th>ผลกระทบ</th><th>การแก้ไข/ประสานงาน</th><th>สถานะ</th><th style="width:92px; text-align:center;">รูปภาพหลักฐาน</th></tr></thead><tbody>` +
+                  mInc.map(x => `<tr><td>${formatThaiDate(x.date)}</td><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.time || '-')}</td><td>${escapeHtml(x.impact || '-')}</td><td>${escapeHtml(x.action || '-')}</td><td>${x.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ'}</td><td style="text-align:center;">${renderReportPhotoCell(x.photo, x.driveUrl)}</td></tr>`).join('') +
                   `</tbody></table>`;
 
-            // Signature names for manual signing after printing
             const latestLog = mLogs.sort((a, b) => b.date.localeCompare(a.date))[0];
             document.getElementById('mr-name-inspector').textContent = latestLog ? `(${latestLog.inspector})` : '(....................................................)';
             document.getElementById('mr-name-head').textContent = headOfficer.name ? `(${headOfficer.name})` : '(....................................................)';
@@ -2707,7 +2806,7 @@
 
         async function downloadMonthlyPDF() {
             const ym = `${document.getElementById('mr-year').value}-${document.getElementById('mr-month').value}`;
-            showLoading('กำลังสร้างไฟล์ PDF ขนาด A4 แนวนอน...');
+            showLoading('กำลังสร้างไฟล์ PDF ขนาด A4 แนวนอน (รองรับหลายหน้า)...');
             try {
                 if (document.fonts && document.fonts.ready) {
                     await document.fonts.ready;
@@ -2717,26 +2816,48 @@
                     scale: 2,
                     useCORS: true,
                     backgroundColor: '#ffffff',
-                    windowWidth: 1200
+                    windowWidth: 1280
                 });
-                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
                 const pageW = pdf.internal.pageSize.getWidth();
                 const pageH = pdf.internal.pageSize.getHeight();
-                const margin = 8;
-                const maxW = pageW - margin * 2;
-                const maxH = pageH - margin * 2;
-                let renderW = maxW;
-                let renderH = (canvas.height * renderW) / canvas.width;
-                if (renderH > maxH) {
-                    renderH = maxH;
-                    renderW = (canvas.width * renderH) / canvas.height;
+                const marginX = 8;
+                const marginTop = 8;
+                const marginBottom = 12;
+                const usableW = pageW - marginX * 2;
+                const usableH = pageH - marginTop - marginBottom;
+
+                const pxPerMm = canvas.width / usableW;
+                const sliceHeightPx = Math.floor(usableH * pxPerMm);
+                const totalPages = Math.max(1, Math.ceil(canvas.height / sliceHeightPx));
+
+                for (let page = 0; page < totalPages; page++) {
+                    if (page > 0) pdf.addPage('a4', 'landscape');
+
+                    const srcY = page * sliceHeightPx;
+                    const srcH = Math.min(sliceHeightPx, canvas.height - srcY);
+
+                    const pageCanvas = document.createElement('canvas');
+                    pageCanvas.width = canvas.width;
+                    pageCanvas.height = srcH;
+                    const pCtx = pageCanvas.getContext('2d');
+                    pCtx.fillStyle = '#ffffff';
+                    pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
+                    pCtx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+
+                    const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
+                    const renderH = srcH / pxPerMm;
+                    pdf.addImage(pageImgData, 'JPEG', marginX, marginTop, usableW, renderH);
+
+                    pdf.setFontSize(8.5);
+                    pdf.setTextColor(100, 116, 139);
+                    pdf.text(`Page ${page + 1} / ${totalPages}`, pageW - marginX, pageH - 5, { align: 'right' });
                 }
-                const x = (pageW - renderW) / 2;
-                pdf.addImage(imgData, 'JPEG', x, margin, renderW, renderH);
+
                 pdf.save(`Daily_IT_Log_Buayai_${ym}.pdf`);
-                showToast('ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว', 'success');
+                showToast(`ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว (${totalPages} หน้า)`, 'success');
             } catch (err) {
                 showToast('เกิดข้อผิดพลาดในการสร้าง PDF กรุณาใช้ปุ่ม "พิมพ์ผ่านเบราว์เซอร์"', 'error');
             } finally {
@@ -2917,7 +3038,7 @@
             showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
         }
 
-        /* ================= TAB 6: SETTINGS, SIGNATURES, DRIVE, JSON ================= */
+        /* ================= TAB 6: SETTINGS, DRIVE, JSON ================= */
         function renderSettingsLists() {
             const catSel = document.getElementById('new-item-cat');
             catSel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
@@ -3025,8 +3146,11 @@
         }
 
         function saveEditItem(id) {
-            const newName = document.getElementById('edit-item-name-' + id).value.trim();
-            const newCat = document.getElementById('edit-item-cat-' + id).value;
+            const nameEl = document.getElementById('edit-item-name-' + id);
+            const catEl = document.getElementById('edit-item-cat-' + id);
+            if (!nameEl || !catEl) return;
+            const newName = nameEl.value.trim();
+            const newCat = catEl.value;
             if (!newName) return showToast('กรุณากรอกชื่อรายการอุปกรณ์', 'error');
             const idx = items.findIndex(it => it.id === id);
             if (idx !== -1) {
@@ -3038,37 +3162,82 @@
             renderChecklist();
             if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
             if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
-            showToast('บันทึกการแก้ไขรายการอุปกรณ์เรียบร้อยแล้ว', 'success');
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+            if (!document.getElementById('tab-issues').classList.contains('hidden')) renderIssues();
+            showToast('บันทึกการแก้ไขรายการอุปกรณ์เรียบร้อยแล้ว (อัปเดตประวัติย้อนหลังให้ตรงกันแล้ว)', 'success');
+        }
+
+        function syncLogsWithItems() {
+            const validIds = new Set(items.map(it => it.id));
+            logs = logs.map(log => {
+                const existingMap = {};
+                (log.results || []).forEach(r => {
+                    if (validIds.has(r.itemId)) {
+                        existingMap[r.itemId] = r;
+                    }
+                });
+                const updatedResults = items.map(it => {
+                    if (existingMap[it.id]) return existingMap[it.id];
+                    return {
+                        itemId: it.id,
+                        status: 'normal',
+                        note: '',
+                        fix: '',
+                        followUpStatus: 'resolved',
+                        updatedAt: '08:30 น.',
+                        photo: '',
+                        driveUrl: ''
+                    };
+                });
+                return { ...log, results: updatedResults };
+            });
+            writeStorage(STORAGE_KEYS.logs, logs);
         }
 
         function addChecklistItem() {
             const cat = document.getElementById('new-item-cat').value;
             const name = document.getElementById('new-item-name').value.trim();
             if (!name) return showToast('กรุณากรอกชื่อรายการอุปกรณ์', 'error');
-            items.push({ id: 'it-' + Date.now(), category: cat, name });
+            const newId = 'it-' + Date.now();
+            items.push({ id: newId, category: cat, name });
             writeStorage(STORAGE_KEYS.items, items);
+            syncLogsWithItems();
             document.getElementById('new-item-name').value = '';
+            onDateChange();
             renderSettingsLists();
-            renderChecklist();
-            showToast('เพิ่มรายการอุปกรณ์แล้ว', 'success');
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+            updateClockAndReminder();
+            showToast('เพิ่มรายการอุปกรณ์และอัปเดตประวัติย้อนหลังเรียบร้อยแล้ว', 'success');
         }
 
         function deleteChecklistItem(id) {
             items = items.filter(it => it.id !== id);
             writeStorage(STORAGE_KEYS.items, items);
+            syncLogsWithItems();
+            onDateChange();
             renderSettingsLists();
-            renderChecklist();
-            showToast('ลบรายการอุปกรณ์แล้ว');
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+            if (!document.getElementById('tab-issues').classList.contains('hidden')) renderIssues();
+            updateClockAndReminder();
+            showToast('ลบรายการอุปกรณ์และอัปเดตประวัติย้อนหลังเรียบร้อยแล้ว');
         }
 
         function resetToDefaultItems() {
             items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
             writeStorage(STORAGE_KEYS.items, items);
+            syncLogsWithItems();
             onDateChange();
             renderSettingsLists();
             if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
             if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
-            showToast('รีเซ็ตเป็นรายการมาตรฐานสาขาบัวใหญ่ (4 หมวดหมู่ 12 รายการ) เรียบร้อยแล้วโดยไม่กระทบประวัติย้อนหลัง', 'success');
+            if (!document.getElementById('tab-issues').classList.contains('hidden')) renderIssues();
+            updateClockAndReminder();
+            showToast('รีเซ็ตเป็นรายการมาตรฐานสาขาบัวใหญ่และอัปเดตประวัติย้อนหลังเรียบร้อยแล้ว', 'success');
         }
 
         function addInspector() {
@@ -3095,8 +3264,11 @@
         }
 
         function saveEditInspector(idx) {
-            const newName = document.getElementById('edit-ins-name-' + idx).value.trim();
-            const newPos = document.getElementById('edit-ins-pos-' + idx).value.trim();
+            const nameEl = document.getElementById('edit-ins-name-' + idx);
+            const posEl = document.getElementById('edit-ins-pos-' + idx);
+            if (!nameEl || !posEl) return;
+            const newName = nameEl.value.trim();
+            const newPos = posEl.value.trim();
             if (!newName) return showToast('กรุณากรอกชื่อเจ้าหน้าที่', 'error');
             inspectors[idx] = { name: newName, position: newPos };
             writeStorage(STORAGE_KEYS.inspectors, inspectors);
@@ -3104,6 +3276,14 @@
             renderInspectorDropdown();
             renderSettingsLists();
             showToast('แก้ไขข้อมูลเจ้าหน้าที่เรียบร้อยแล้ว', 'success');
+        }
+
+        function deleteInspector(idx) {
+            inspectors.splice(idx, 1);
+            writeStorage(STORAGE_KEYS.inspectors, inspectors);
+            renderInspectorDropdown();
+            renderSettingsLists();
+            showToast('ลบรายชื่อเจ้าหน้าที่แล้ว');
         }
 
         function saveHeadOfficer() {
@@ -3116,16 +3296,9 @@
             showToast('บันทึกข้อมูลสรรพากรอำเภอเรียบร้อยแล้ว', 'success');
         }
 
-        function deleteInspector(idx) {
-            inspectors.splice(idx, 1);
-            writeStorage(STORAGE_KEYS.inspectors, inspectors);
-            renderInspectorDropdown();
-            renderSettingsLists();
-            showToast('ลบรายชื่อเจ้าหน้าที่แล้ว');
-        }
-
         function openClearDataModal() {
-            document.getElementById('clear-data-modal').classList.remove('hidden');
+            const modal = document.getElementById('clear-data-modal');
+            if (modal) modal.classList.remove('hidden');
         }
 
         function confirmClearAllLogs() {
@@ -3133,22 +3306,21 @@
             incidents = [];
             writeStorage(STORAGE_KEYS.logs, logs);
             writeStorage(STORAGE_KEYS.incidents, incidents);
-            resetCurrentChecks();
+            closeModal('clear-data-modal');
             onDateChange();
             updateClockAndReminder();
-            if (!document.getElementById('tab-issues').classList.contains('hidden')) renderIssues();
-            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
             if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
             if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
-            closeModal('clear-data-modal');
-            showToast('ล้างข้อมูลการบันทึกทั้งหมดเรียบร้อยแล้ว พร้อมใช้งานจริง', 'success');
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+            if (!document.getElementById('tab-issues').classList.contains('hidden')) renderIssues();
+            showToast('ล้างข้อมูลการบันทึกทั้งหมดเรียบร้อยแล้ว', 'success');
         }
 
-        /* Google Drive */
+        /* ================= GOOGLE DRIVE & APPS SCRIPT ================= */
         function updateDriveBadge() {
-            const b = document.getElementById('gdrive-badge');
+            const b = document.getElementById('gd-badge');
             if (!b) return;
-            if (gdrive.url) {
+            if (gdrive && gdrive.url) {
                 b.className = 'pill pill-resolved';
                 b.textContent = 'ตั้งค่า URL แล้ว';
             } else {
@@ -3157,16 +3329,61 @@
             }
         }
 
+        async function uploadItemPhotoToDrive(itemId, silent = false) {
+            const c = currentChecks[itemId];
+            if (!c || !c.photo) return;
+            const targetUrl = gdrive.url || gsheetUrl;
+            const folderId = gdrive.folderId || DEFAULT_GDRIVE_FOLDER_ID;
+            if (!targetUrl) return showToast('กรุณาตั้งค่า Google Drive / Apps Script URL ในหน้าตั้งค่าก่อน', 'error');
+            if (!silent) showLoading('กำลังอัปโหลดรูปภาพขึ้น Google Drive...');
+            try {
+                const date = document.getElementById('check-date').value || getTodayStr();
+                const res = await fetch(targetUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'uploadPhoto',
+                        base64: c.photo,
+                        mimeType: 'image/jpeg',
+                        folderId: folderId,
+                        filename: `ITLog_${date}_${itemId}.jpg`
+                    })
+                });
+                const data = await res.json();
+                if (data.ok && (data.viewUrl || data.url)) {
+                    const url = data.viewUrl || data.url;
+                    c.driveUrl = url;
+                    const log = logs.find(l => l.date === date);
+                    if (log && Array.isArray(log.results)) {
+                        const r = log.results.find(x => x.itemId === itemId);
+                        if (r) r.driveUrl = url;
+                        writeStorage(STORAGE_KEYS.logs, logs);
+                    }
+                    renderChecklist();
+                    if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+                    showToast('อัปโหลดรูปขึ้น Google Drive สำเร็จ', 'success');
+                } else if (!silent) {
+                    showToast('อัปโหลดไม่สำเร็จ: ' + (data.error || ''), 'error');
+                }
+            } catch (err) {
+                if (!silent) showToast('เกิดข้อผิดพลาดในการอัปโหลดขึ้น Google Drive', 'error');
+            } finally {
+                if (!silent) hideLoading();
+            }
+        }
+
         function saveDriveSettings() {
-            gdrive.url = document.getElementById('gd-url').value.trim();
-            gdrive.folderId = document.getElementById('gd-folder').value.trim();
+            const urlEl = document.getElementById('gd-url');
+            const folderEl = document.getElementById('gd-folder');
+            if (urlEl) gdrive.url = urlEl.value.trim();
+            if (folderEl) gdrive.folderId = folderEl.value.trim();
             writeStorage(STORAGE_KEYS.gdrive, gdrive);
             updateDriveBadge();
             showToast('บันทึกการตั้งค่า Google Drive แล้ว', 'success');
         }
 
         async function testDriveConnection() {
-            const url = document.getElementById('gd-url').value.trim();
+            const urlEl = document.getElementById('gd-url');
+            const url = (urlEl ? urlEl.value.trim() : '') || gdrive.url;
             if (!url) return showToast('กรุณากรอก Web App URL ก่อน', 'error');
             showLoading('กำลังทดสอบการเชื่อมต่อ Google Drive...');
             try {
@@ -3179,37 +3396,6 @@
                 else showToast('การเชื่อมต่อไม่สำเร็จ: ' + (data.error || ''), 'error');
             } catch (err) {
                 showToast('ไม่สามารถติดต่อ URL ได้ กรุณาตรวจสอบสิทธิ์ Web App', 'error');
-            } finally {
-                hideLoading();
-            }
-        }
-
-        async function uploadItemPhotoToDrive(itemId) {
-            const c = currentChecks[itemId];
-            if (!c || !c.photo) return;
-            if (!gdrive.url) return showToast('กรุณาตั้งค่า Google Drive URL ในหน้าตั้งค่าก่อน', 'error');
-            showLoading('กำลังอัปโหลดรูปภาพขึ้น Google Drive...');
-            try {
-                const date = document.getElementById('check-date').value || getTodayStr();
-                const res = await fetch(gdrive.url, {
-                    method: 'POST',
-                    body: JSON.stringify({
-                        base64: c.photo,
-                        mimeType: 'image/jpeg',
-                        folderId: gdrive.folderId,
-                        filename: `ITLog_${date}_${itemId}.jpg`
-                    })
-                });
-                const data = await res.json();
-                if (data.ok) {
-                    c.driveUrl = data.viewUrl || data.url;
-                    renderChecklist();
-                    showToast('อัปโหลดรูปขึ้น Google Drive สำเร็จ', 'success');
-                } else {
-                    showToast('อัปโหลดไม่สำเร็จ: ' + (data.error || ''), 'error');
-                }
-            } catch (err) {
-                showToast('เกิดข้อผิดพลาดในการอัปโหลดขึ้น Google Drive', 'error');
             } finally {
                 hideLoading();
             }
