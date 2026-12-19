@@ -1,0 +1,3496 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily IT Monitoring Log - สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</title>
+    <!-- Google Fonts: Prompt & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Libraries for direct PDF download (A4 Landscape) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        /* ================= DESIGN TOKENS (Balanced Navy Blue & White) ================= */
+        :root {
+            --bg-grad-start: #d8e2ee;
+            --bg-grad-end: #e4ebf5;
+            --navy-dark: #0b1f44;
+            --navy-mid: #1e3a8a;
+            --navy-light: #2563eb;
+            --gold: #f59e0b;
+            --gold-dark: #d97706;
+            --card-bg: #ffffff;
+            --card-border: #cbd5e1;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --surface-soft: #f1f5f9;
+            --green-50: #ecfdf5;
+            --green-300: #86efac;
+            --green-600: #059669;
+            --green-700: #047857;
+            --green-800: #065f46;
+            --amber-50: #fffbeb;
+            --amber-300: #fcd34d;
+            --amber-600: #d97706;
+            --amber-700: #b45309;
+            --amber-800: #92400e;
+            --red-50: #fef2f2;
+            --red-300: #fca5a5;
+            --red-600: #dc2626;
+            --red-700: #b91c1c;
+            --red-800: #991b1b;
+            --radius: 12px;
+            --shadow: 0 4px 16px rgba(11, 31, 68, 0.08);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', 'Sarabun', sans-serif;
+            background: linear-gradient(135deg, var(--bg-grad-start) 0%, var(--bg-grad-end) 100%);
+            background-attachment: fixed;
+            color: var(--text-main);
+            font-size: 14.5px;
+            line-height: 1.5;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ================= HEADER ================= */
+        .app-header {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+            color: #ffffff;
+            border-bottom: 3px solid var(--gold);
+            box-shadow: 0 6px 20px rgba(11, 31, 68, 0.25);
+            position: relative;
+            z-index: 30;
+        }
+
+        .header-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 14px 16px 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-logo {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1.5px solid rgba(245, 158, 11, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            line-height: 1.25;
+        }
+
+        .brand-sub {
+            margin: 2px 0 0;
+            font-size: 0.8rem;
+            color: #dbeafe;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid #34d399;
+            color: #a7f3d0;
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            animation: pulseDot 1.6s infinite;
+        }
+
+        @keyframes pulseDot {
+            0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.75); }
+            70% { box-shadow: 0 0 0 7px rgba(52, 211, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        /* ================= STICKY EOD REMINDER BANNER ================= */
+        .eod-banner {
+            position: sticky;
+            top: 0;
+            z-index: 25;
+            background: linear-gradient(90deg, #92400e 0%, #b45309 100%);
+            color: #ffffff;
+            border-bottom: 2px solid #fde68a;
+            padding: 8px 16px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+        }
+
+        .eod-inner {
+            max-width: 1320px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .eod-countdown {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 700;
+            color: #fef08a;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ================= NAVIGATION TABS ================= */
+        .nav-wrap {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 0 12px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            padding: 8px 2px 0;
+        }
+
+        .nav-tabs::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 15px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-bottom: none;
+            border-radius: 10px 10px 0 0;
+            background: rgba(255, 255, 255, 0.12);
+            color: #e2e8f0;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            color: #ffffff;
+        }
+
+        .tab-btn.active {
+            background: var(--bg-grad-start);
+            color: var(--navy-dark);
+            border-color: transparent;
+            box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+        }
+
+        .tab-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--red-600);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        /* ================= MAIN LAYOUT & CARDS ================= */
+        .container {
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 16px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 18px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+            color: #ffffff;
+            border-bottom: 2px solid var(--gold);
+            padding: 12px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .card-title {
+            margin: 0;
+            font-size: 0.98rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+        }
+
+        .card-body {
+            padding: 16px 18px;
+        }
+
+        /* ================= BUTTONS ================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.16s ease;
+            white-space: nowrap;
+        }
+
+        .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 7px; }
+        .btn-lg { padding: 11px 22px; font-size: 0.95rem; border-radius: 10px; }
+
+        .btn-navy {
+            background: linear-gradient(135deg, var(--navy-dark), var(--navy-mid));
+            color: #ffffff;
+            border-color: var(--navy-dark);
+        }
+        .btn-navy:hover { filter: brightness(1.12); }
+
+        .btn-green {
+            background: linear-gradient(135deg, var(--green-600), var(--green-700));
+            color: #ffffff;
+        }
+        .btn-green:hover { filter: brightness(1.08); }
+
+        .btn-amber {
+            background: linear-gradient(135deg, var(--amber-600), var(--amber-700));
+            color: #ffffff;
+        }
+        .btn-amber:hover { filter: brightness(1.08); }
+
+        .btn-red {
+            background: linear-gradient(135deg, var(--red-600), var(--red-700));
+            color: #ffffff;
+        }
+        .btn-red:hover { filter: brightness(1.08); }
+
+        .btn-light {
+            background: #ffffff;
+            color: var(--navy-dark);
+            border-color: var(--card-border);
+        }
+        .btn-light:hover { background: var(--surface-soft); }
+
+        .btn-header-ghost {
+            background: rgba(255, 255, 255, 0.14);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+        .btn-header-ghost:hover { background: rgba(255, 255, 255, 0.25); }
+
+        .btn-line {
+            background: #06c755;
+            color: #ffffff;
+            border-color: #05a847;
+        }
+        .btn-line:hover { filter: brightness(1.06); }
+
+        /* ================= FORM CONTROLS ================= */
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+        @media (max-width: 900px) {
+            .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--navy-dark);
+            margin-bottom: 5px;
+        }
+
+        .form-control, input[type="text"], input[type="date"], input[type="time"], input[type="url"], select, textarea {
+            width: 100%;
+            padding: 8px 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #ffffff;
+            color: var(--text-main);
+            font-size: 0.88rem;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--navy-light);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+        }
+
+        .date-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .backdate-alert {
+            margin-top: 12px;
+            background: var(--amber-50);
+            border: 1.5px solid var(--amber-600);
+            color: var(--amber-800);
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        /* ================= CHECKLIST ITEMS & STATUS BUTTONS ================= */
+        .check-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-bottom: 10px;
+            transition: border-color 0.15s;
+        }
+
+        .check-item:last-child { margin-bottom: 0; }
+        .check-item.st-watch { border-color: #f59e0b; background: #fffdf5; }
+        .check-item.st-issue { border-color: #ef4444; background: #fff8f8; }
+
+        .check-row {
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+        }
+
+        .check-name {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-weight: 600;
+            color: var(--navy-dark);
+            font-size: 0.93rem;
+            line-height: 1.5;
+            word-break: break-word;
+            overflow-wrap: anywhere;
+            white-space: normal;
+            padding-right: 16px;
+        }
+
+        .status-btns {
+            flex: 0 0 330px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            align-self: center;
+        }
+
+        @media (max-width: 640px) {
+            .check-row {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+            .check-name {
+                padding-right: 0;
+            }
+            .status-btns {
+                flex: 0 0 auto;
+                width: 100%;
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .st-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 40px;
+            padding: 9px 8px;
+            border-radius: 9px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .st-btn.normal { background: var(--green-50); border-color: var(--green-300); color: var(--green-800); }
+        .st-btn.normal:hover { background: #d1fae5; }
+        .st-btn.normal.active {
+            background: linear-gradient(135deg, var(--green-600), var(--green-700));
+            color: #ffffff;
+            border-color: var(--green-700);
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+
+        .st-btn.watch { background: var(--amber-50); border-color: var(--amber-300); color: var(--amber-800); }
+        .st-btn.watch:hover { background: #fef3c7; }
+        .st-btn.watch.active {
+            background: linear-gradient(135deg, var(--amber-600), var(--amber-700));
+            color: #ffffff;
+            border-color: var(--amber-700);
+            box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+        }
+
+        .st-btn.issue { background: var(--red-50); border-color: var(--red-300); color: var(--red-800); }
+        .st-btn.issue:hover { background: #fee2e2; }
+        .st-btn.issue.active {
+            background: linear-gradient(135deg, var(--red-600), var(--red-700));
+            color: #ffffff;
+            border-color: var(--red-700);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.35);
+        }
+
+        .issue-detail-box {
+            margin-top: 12px;
+            padding: 12px;
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .followup-toggle {
+            display: inline-flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pill-normal { background: #d1fae5; color: var(--green-800); border: 1px solid #6ee7b7; }
+        .pill-watch { background: #fef3c7; color: var(--amber-800); border: 1px solid #fcd34d; }
+        .pill-issue { background: #fee2e2; color: var(--red-800); border: 1px solid #fca5a5; }
+        .pill-pending { background: #ffedd5; color: #9a3412; border: 1px solid #fdba74; }
+        .pill-resolved { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .pill-backdate { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .pill-special { background: #e0e7ff; color: #3730a3; border: 1px solid #a5b4fc; }
+        .pill-header { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
+        .pill-holiday { background: #ffe4e6; color: #9f1239; border: 1px solid #fda4af; }
+        .pill-weekend { background: #e2e8f0; color: #334155; border: 1px solid #cbd5e1; }
+
+        .holiday-alert {
+            margin-top: 10px;
+            background: #fff1f2;
+            border: 1.5px solid #e11d48;
+            color: #9f1239;
+            border-radius: 10px;
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.86rem;
+            font-weight: 600;
+        }
+
+        .matrix-table .col-weekend {
+            background: #e2e8f0 !important;
+            color: #475569 !important;
+        }
+        .matrix-table thead .col-weekend {
+            background: #475569 !important;
+            color: #f1f5f9 !important;
+        }
+        .matrix-table .col-holiday {
+            background: #ffe4e6 !important;
+            color: #9f1239 !important;
+        }
+        .matrix-table thead .col-holiday {
+            background: #be123c !important;
+            color: #ffffff !important;
+        }
+        .mr-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            font-size: 0.78rem;
+            margin: 6px 0 8px;
+            color: #334155;
+        }
+        .mr-legend-box {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            vertical-align: middle;
+            margin-right: 4px;
+            border: 1px solid #94a3b8;
+        }
+
+        .chip-btn {
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            color: var(--navy-dark);
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.14s;
+        }
+        .chip-btn:hover { background: #e2e8f0; }
+        .chip-btn.active {
+            background: var(--navy-mid);
+            color: #ffffff;
+            border-color: var(--navy-dark);
+        }
+
+        /* ================= KPI CARDS ================= */
+        .kpi-card {
+            background: #ffffff;
+            border: 1px solid var(--card-border);
+            border-top: 4px solid var(--navy-mid);
+            border-radius: 10px;
+            padding: 14px;
+            text-align: center;
+        }
+        .kpi-card.green { border-top-color: var(--green-600); }
+        .kpi-card.amber { border-top-color: var(--amber-600); }
+        .kpi-card.red { border-top-color: var(--red-600); }
+        .kpi-card.indigo { border-top-color: #4f46e5; }
+
+        .kpi-val {
+            font-size: 1.7rem;
+            font-weight: 700;
+            color: var(--navy-dark);
+            line-height: 1.2;
+        }
+        .kpi-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        /* ================= TABLES & MATRIX ================= */
+        .table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 8px 10px;
+            border: 1px solid #cbd5e1;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        thead th {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+            color: #ffffff;
+            font-weight: 600;
+            white-space: nowrap;
+            border-bottom: 2px solid var(--gold);
+        }
+
+        tbody tr:nth-child(even) { background: #f8fafc; }
+
+        .matrix-table {
+            font-size: 0.72rem;
+        }
+        .matrix-table th, .matrix-table td {
+            padding: 4px 3px;
+            text-align: center;
+            min-width: 24px;
+        }
+        .matrix-table .sticky-col {
+            position: sticky;
+            left: 0;
+            z-index: 2;
+            background: #ffffff;
+            text-align: left;
+            min-width: 195px;
+            max-width: 230px;
+            padding: 5px 8px;
+            font-weight: 600;
+            border-right: 2px solid #94a3b8;
+        }
+        .matrix-table thead .sticky-col {
+            z-index: 3;
+            background: var(--navy-dark);
+            color: #ffffff;
+        }
+        .matrix-cat-row td {
+            background: #dbeafe !important;
+            color: var(--navy-dark);
+            font-weight: 700;
+            text-align: left !important;
+            padding: 5px 8px !important;
+        }
+
+        /* ================= BAR CHART ================= */
+        .bar-row {
+            display: grid;
+            grid-template-columns: minmax(140px, 240px) 1fr 48px;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+        }
+        .bar-track {
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--navy-mid), var(--navy-light));
+            transition: width 0.35s ease;
+        }
+
+        /* ================= PRINT SIGNATURE BLOCK ================= */
+        .sig-box-print {
+            text-align: center;
+            padding: 16px 10px 10px;
+        }
+        .sig-line {
+            border-top: 1px solid #334155;
+            width: 220px;
+            margin: 38px auto 6px;
+        }
+
+        /* ================= MODALS & TOAST ================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 31, 68, 0.6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+        .modal-box {
+            background: #ffffff;
+            border-radius: 14px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        .modal-body {
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .modal-footer {
+            padding: 12px 16px;
+            background: #f1f5f9;
+            border-top: 1px solid #cbd5e1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 200;
+            background: var(--navy-dark);
+            color: #ffffff;
+            padding: 11px 18px;
+            border-radius: 10px;
+            border-left: 4px solid var(--gold);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            font-size: 0.88rem;
+            font-weight: 500;
+            max-width: 340px;
+        }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+
+        .photo-thumb {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1.5px solid #cbd5e1;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        .photo-thumb:hover { transform: scale(1.06); }
+
+        .daily-report-banner {
+            background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy-mid) 100%);
+            color: #ffffff;
+            padding: 14px 16px;
+            border-radius: 10px;
+            border-bottom: 3px solid var(--gold);
+            margin-bottom: 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .daily-report-banner h4 { margin: 0; font-size: 1.05rem; font-weight: 700; }
+        .daily-report-banner p { margin: 3px 0 0; font-size: 0.82rem; color: #dbeafe; }
+
+        .daily-report-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 640px) {
+            .daily-report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        .dr-kpi {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-top: 3px solid var(--navy-mid);
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+        }
+        .dr-kpi.normal { border-top-color: var(--green-600); background: #f0fdf4; }
+        .dr-kpi.watch { border-top-color: var(--amber-600); background: #fffbeb; }
+        .dr-kpi.issue { border-top-color: var(--red-600); background: #fef2f2; }
+        .dr-kpi.special { border-top-color: #4f46e5; background: #eef2ff; }
+        .dr-kpi-val { font-size: 1.35rem; font-weight: 700; color: var(--navy-dark); line-height: 1.2; }
+        .dr-kpi-label { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 31, 68, 0.72);
+            z-index: 300;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            gap: 12px;
+            font-weight: 600;
+        }
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top-color: var(--gold);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ================= PDF CAPTURE AREA ================= */
+        #pdfReportCapture {
+            background: #ffffff;
+            font-family: 'Sarabun', 'Prompt', sans-serif;
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+        }
+
+        /* ================= PRINT STYLES (A4 Landscape) ================= */
+        @media print {
+            @page {
+                size: A4 landscape;
+                margin: 8mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                color: #000000 !important;
+                font-family: 'Sarabun', sans-serif !important;
+                font-size: 9pt !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print, .app-header, .eod-banner, .toast, .modal-backdrop, .loading-overlay {
+                display: none !important;
+            }
+            .container {
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            .tab-section { display: none !important; }
+            #tab-monthly { display: block !important; }
+            #pdfReportCapture {
+                border: none !important;
+                padding: 0 !important;
+            }
+            .card {
+                border: none !important;
+                box-shadow: none !important;
+                margin-bottom: 10px !important;
+            }
+            thead th, .matrix-table thead .sticky-col {
+                background: #e2e8f0 !important;
+                color: #000000 !important;
+                border-bottom: 1.5px solid #334155 !important;
+            }
+            .matrix-table .sticky-col {
+                position: static !important;
+                min-width: 145px !important;
+            }
+            .matrix-table th, .matrix-table td {
+                padding: 2px 1px !important;
+                font-size: 6.8pt !important;
+                min-width: 14px !important;
+            }
+            .matrix-table .col-weekend {
+                background: #e2e8f0 !important;
+                color: #334155 !important;
+            }
+            .matrix-table thead .col-weekend {
+                background: #cbd5e1 !important;
+                color: #0f172a !important;
+            }
+            .matrix-table .col-holiday {
+                background: #ffe4e6 !important;
+                color: #9f1239 !important;
+            }
+            .matrix-table thead .col-holiday {
+                background: #fda4af !important;
+                color: #881337 !important;
+            }
+            .table-wrap { overflow: visible !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ================= APP HEADER ================= -->
+    <header class="app-header no-print">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                        <path d="m9 12 2 2 4-4" stroke="#ffffff"></path>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Daily IT Monitoring Log</h1>
+                    <p class="brand-sub">
+                        <span>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ (อ.บัวใหญ่ • อ.บัวลาย • อ.สีดา)</span>
+                        <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+                    </p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" class="btn btn-line btn-sm" onclick="openLineModal()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span>คัดลอกสรุปส่ง LINE</span>
+                </button>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="goMonthlyAndPrint()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+                    <span>พิมพ์ / PDF</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Horizontal Scrollable Navigation Tabs -->
+        <div class="nav-wrap">
+            <nav class="nav-tabs" aria-label="เมนูหลัก">
+                <button type="button" class="tab-btn active" data-tab="form" onclick="switchTab('form')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    <span>เช็คลิสต์รายวัน</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="issues" onclick="switchTab('issues')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <span>ติดตามปัญหา</span>
+                    <span id="issues-badge" class="tab-badge hidden">0</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="analytics" onclick="switchTab('analytics')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                    <span>สถิติและแนวโน้ม</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="monthly" onclick="switchTab('monthly')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span>รายงานประจำเดือน</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="history" onclick="switchTab('history')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    <span>ประวัติย้อนหลัง</span>
+                </button>
+                <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>จัดการรายการ &amp; ตั้งค่า</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ================= STICKY END-OF-DAY REMINDER ================= -->
+    <div id="eod-banner" class="eod-banner hidden no-print">
+        <div class="eod-inner">
+            <div style="display:flex; align-items:center; gap:8px;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                <span id="eod-text">มีรายการค้างแก้ไข กรุณาอัปเดตผลการแก้ไขก่อนสิ้นวันทำการ (16:30 น.)</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+                <span id="eod-countdown" class="eod-countdown">--:--:--</span>
+                <button type="button" class="btn btn-light btn-sm" onclick="switchTab('issues')">ไปอัปเดตปัญหา</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MAIN CONTAINER ================= -->
+    <main class="container">
+
+        <!-- ========== TAB 1: DAILY CHECKLIST ========== -->
+        <section id="tab-form" class="tab-section">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <span>ข้อมูลการตรวจสอบประจำวัน</span>
+                    </h2>
+                    <span id="live-clock" class="pill pill-header">เวลา --:--:--</span>
+                </div>
+                <div class="card-body">
+                    <div class="grid-3">
+                        <div class="form-group" style="grid-column: span 2;">
+                            <label for="check-date">วันที่ตรวจสอบ</label>
+                            <div class="date-nav">
+                                <button type="button" class="btn btn-light btn-sm" onclick="shiftDate(-1)">&lt; วันก่อนหน้า</button>
+                                <input type="date" id="check-date" style="width:auto; min-width:155px;" onchange="onDateChange()">
+                                <button type="button" class="btn btn-light btn-sm" onclick="shiftDate(1)">วันถัดไป &gt;</button>
+                                <button type="button" class="btn btn-navy btn-sm" onclick="goToday()">วันนี้</button>
+                                <span id="check-date-thai" style="font-size:0.86rem; font-weight:600; color:var(--navy-mid); margin-left:4px;"></span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="inspector-select">เจ้าหน้าที่ผู้ตรวจสอบ</label>
+                            <select id="inspector-select"></select>
+                        </div>
+                    </div>
+
+                    <div id="backdate-alert" class="backdate-alert hidden">
+                        <span id="backdate-msg">โหมดบันทึกข้อมูลย้อนหลัง</span>
+                        <span id="backdate-status-pill" class="pill pill-pending">ยังไม่มีบันทึก</span>
+                    </div>
+
+                    <div id="holiday-alert" class="holiday-alert hidden">
+                        <span id="holiday-msg">วันที่เลือกเป็นวันหยุดราชการ</span>
+                        <span class="pill pill-holiday">โปรดตรวจสอบก่อนบันทึก</span>
+                    </div>
+
+                    <div style="margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" class="btn btn-green btn-sm" onclick="markAllNormal()">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                                <span>ปกติทั้งหมด</span>
+                            </button>
+                            <button type="button" class="btn btn-light btn-sm" onclick="clearCurrentForm()">ล้างค่าหน้าจอ</button>
+                        </div>
+                        <div id="daily-summary-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Checklist Categories -->
+            <div id="checklist-container"></div>
+
+            <!-- Unexpected Incidents Card -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                        <span>เหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำวัน</span>
+                    </h2>
+                    <span class="pill pill-header">บันทึกได้หลายเหตุการณ์ต่อวัน</span>
+                </div>
+                <div class="card-body">
+                    <div style="margin-bottom:10px;">
+                        <div style="font-size:0.82rem; font-weight:600; color:var(--navy-dark); margin-bottom:6px;">เลือกประเภทเหตุการณ์:</div>
+                        <div id="incident-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                    </div>
+                    <div class="grid-3">
+                        <div class="form-group">
+                            <label for="inc-time">ช่วงเวลาเกิดเหตุ</label>
+                            <input type="text" id="inc-time" placeholder="เช่น 10:15 - 11:00 น.">
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-status">สถานะเหตุการณ์</label>
+                            <select id="inc-status">
+                                <option value="pending">กำลังดำเนินการ</option>
+                                <option value="resolved">คลี่คลายแล้ว</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-photo">แนบรูปถ่ายหลักฐาน (ไม่บังคับ)</label>
+                            <input type="file" id="inc-photo" accept="image/*" onchange="handleIncidentPhotoSelect(event)">
+                        </div>
+                    </div>
+                    <div class="grid-2" style="margin-top:10px;">
+                        <div class="form-group">
+                            <label for="inc-impact">ผลกระทบต่อระบบ / การให้บริการ</label>
+                            <textarea id="inc-impact" rows="2" placeholder="ระบุผลกระทบที่เกิดขึ้น..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="inc-action">การแก้ไข / การประสานงาน</label>
+                            <textarea id="inc-action" rows="2" placeholder="ระบุการแจ้งซ่อมหรือการแก้ไขเบื้องต้น..."></textarea>
+                        </div>
+                    </div>
+                    <div id="inc-photo-preview" class="hidden" style="margin-top:10px; display:flex; align-items:center; gap:10px;"></div>
+                    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-amber" onclick="saveIncident()">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                            <span id="inc-submit-label">เพิ่มเหตุการณ์พิเศษ</span>
+                        </button>
+                        <button type="button" id="inc-cancel-edit" class="btn btn-light hidden" onclick="resetIncidentForm()">ยกเลิกการแก้ไข</button>
+                    </div>
+                    <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;">
+                    <div id="daily-incidents-list"></div>
+                </div>
+            </div>
+
+            <!-- Save Daily Checklist Button -->
+            <div class="card">
+                <div class="card-body" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                    <div style="font-size:0.86rem; color:var(--text-muted);">
+                        กดบันทึกเพื่อจัดเก็บข้อมูลลงระบบและอัปเดตสถานะในรายงานประจำเดือนและประวัติย้อนหลัง
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" class="btn btn-line btn-lg" onclick="openLineModal()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                            <span>ส่งไลน์</span>
+                        </button>
+                        <button type="button" class="btn btn-navy btn-lg" onclick="saveDailyLog()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                            <span>บันทึกผลการตรวจสอบ</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 2: ISSUE TRACKER ========== -->
+        <section id="tab-issues" class="tab-section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                        <span>ติดตามปัญหาและเหตุการณ์พิเศษ</span>
+                    </h2>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <select id="issue-filter-type" onchange="renderIssues()" style="width:auto; min-width:140px;">
+                            <option value="all">ทุกประเภท</option>
+                            <option value="checklist">เฉพาะเช็คลิสต์</option>
+                            <option value="incident">เฉพาะเหตุการณ์พิเศษ</option>
+                        </select>
+                        <select id="issue-filter-status" onchange="renderIssues()" style="width:auto; min-width:150px;">
+                            <option value="all">ทุกสถานะ</option>
+                            <option value="pending">รอดำเนินการ</option>
+                            <option value="resolved">แก้ไขเรียบร้อยแล้ว</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="issues-list-container"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 3: ANALYTICS ========== -->
+        <section id="tab-analytics" class="tab-section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+                        <span>สถิติและแนวโน้มปัญหาประจำเดือน</span>
+                    </h2>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <select id="an-month" onchange="renderAnalytics()" style="width:auto; min-width:115px;"></select>
+                        <select id="an-year" onchange="renderAnalytics()" style="width:auto; min-width:100px;"></select>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="analytics-kpi" class="grid-4" style="margin-bottom:16px;"></div>
+                    <div class="grid-2">
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="card-header"><h3 class="card-title">จำนวนปัญหาแยกตามหมวดหมู่</h3></div>
+                            <div class="card-body" id="analytics-bars"></div>
+                        </div>
+                        <div class="card" style="margin-bottom:0;">
+                            <div class="card-header"><h3 class="card-title">5 อันดับอุปกรณ์ที่พบปัญหาบ่อยที่สุด</h3></div>
+                            <div class="card-body table-wrap" id="analytics-top5"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 4: MONTHLY REPORT & PDF ========== -->
+        <section id="tab-monthly" class="tab-section hidden">
+            <div class="card no-print">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                        <span>รายงานเช็คลิสต์ประจำเดือน (A4 แนวนอน)</span>
+                    </h2>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <button type="button" class="btn btn-header-ghost btn-sm" onclick="shiftMonth(-1)">&lt; เดือนก่อนหน้า</button>
+                        <select id="mr-month" onchange="renderMonthlyReport()" style="width:auto; min-width:115px;"></select>
+                        <select id="mr-year" onchange="renderMonthlyReport()" style="width:auto; min-width:100px;"></select>
+                        <button type="button" class="btn btn-header-ghost btn-sm" onclick="shiftMonth(1)">เดือนถัดไป &gt;</button>
+                        <button type="button" class="btn btn-amber btn-sm" onclick="downloadMonthlyPDF()">ดาวน์โหลดไฟล์ PDF</button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="window.print()">พิมพ์ผ่านเบราว์เซอร์</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Printable & PDF Capture Area -->
+            <div id="pdfReportCapture">
+                <div style="text-align:center; margin-bottom:12px;">
+                    <h2 style="margin:0; font-size:1.2rem; color:#0b1f44;">รายงานสรุปการตรวจสอบระบบเทคโนโลยีสารสนเทศประจำเดือน</h2>
+                    <div style="font-size:0.95rem; font-weight:600; color:#1e3a8a; margin-top:2px;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+                    <div id="mr-subtitle" style="font-size:0.9rem; color:#334155; margin-top:2px;">ประจำเดือน --</div>
+                </div>
+
+                <div id="mr-kpis" class="grid-4" style="margin-bottom:12px;"></div>
+
+                <div style="font-weight:700; font-size:0.88rem; color:#0b1f44; margin:10px 0 4px;">
+                    1. ตารางสรุปผลการตรวจเช็กประจำวัน (สัญลักษณ์: ✓ = ปกติ, ! = เฝ้าระวัง, ✗ = พบปัญหา)
+                </div>
+                <div class="mr-legend">
+                    <span><span class="mr-legend-box" style="background:#ffffff;"></span>วันทำการ</span>
+                    <span><span class="mr-legend-box" style="background:#e2e8f0;"></span>วันหยุดเสาร์-อาทิตย์</span>
+                    <span><span class="mr-legend-box" style="background:#ffe4e6; border-color:#f43f5e;"></span>วันหยุดราชการ / วันหยุดชดเชย</span>
+                </div>
+                <div class="table-wrap" id="mr-matrix-wrap"></div>
+                <div id="mr-holiday-list" style="font-size:0.78rem; color:#9f1239; margin-top:6px;"></div>
+                <div style="font-weight:700; font-size:0.88rem; color:#0b1f44; margin:14px 0 4px;">
+                    2. สรุปรายการเฝ้าระวัง / พบปัญหาประจำเดือน
+                </div>
+                <div class="table-wrap" id="mr-issues-wrap"></div>
+                <div style="font-weight:700; font-size:0.88rem; color:#0b1f44; margin:14px 0 4px;">
+                    3. สรุปเหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำเดือน
+                </div>
+                <div class="table-wrap" id="mr-incidents-wrap"></div>
+
+                <div style="margin-top:16px; font-size:0.8rem; color:#475569; text-align:right;" class="no-print">
+                    * พิมพ์รายงานประจำเดือนฉบับนี้เพื่อนำเสนอให้สรรพากรอำเภอลงนามรับรอง
+                </div>
+
+                <div class="grid-2" style="margin-top:14px; page-break-inside:avoid;">
+                    <div class="sig-box-print">
+                        <div class="sig-line"></div>
+                        <div style="font-weight:600; font-size:0.86rem;">ลงชื่อ ผู้ตรวจสอบ / ผู้จัดทำรายงาน</div>
+                        <div id="mr-name-inspector" style="font-size:0.8rem; color:#475569;">(....................................................)</div>
+                    </div>
+                    <div class="sig-box-print">
+                        <div class="sig-line"></div>
+                        <div style="font-weight:600; font-size:0.86rem;">ลงชื่อ ผู้รับรอง / สรรพากรอำเภอ</div>
+                        <div id="mr-name-head" style="font-size:0.82rem; font-weight:600; color:#0b1f44;">(....................................................)</div>
+                        <div id="mr-pos-head" style="font-size:0.78rem; color:#475569;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 5: HISTORY ========== -->
+        <section id="tab-history" class="tab-section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                        <span>ประวัติการตรวจสอบย้อนหลัง</span>
+                    </h2>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+                        <select id="hi-month" onchange="renderHistory()" style="width:auto; min-width:110px;"></select>
+                        <select id="hi-year" onchange="renderHistory()" style="width:auto; min-width:95px;"></select>
+                        <select id="hi-filter" onchange="renderHistory()" style="width:auto; min-width:165px;">
+                            <option value="all">ทั้งหมด</option>
+                            <option value="problem">เฉพาะวันที่มีปัญหา/เฝ้าระวัง</option>
+                            <option value="incident">เฉพาะวันที่มีเหตุการณ์พิเศษ</option>
+                            <option value="backdated">เฉพาะบันทึกย้อนหลัง</option>
+                        </select>
+                        <input type="text" id="hi-search" oninput="renderHistory()" placeholder="ค้นหาวันที่/ชื่อผู้ตรวจ..." style="width:auto; min-width:170px;">
+                        <button type="button" class="btn btn-green btn-sm" onclick="exportCSV()">ส่งออก CSV/Excel</button>
+                    </div>
+                </div>
+                <div class="table-wrap" id="history-table-wrap"></div>
+            </div>
+        </section>
+
+        <!-- ========== TAB 6: SETTINGS ========== -->
+        <section id="tab-settings" class="tab-section hidden">
+            <div class="grid-2">
+                <!-- Manage Checklist Items -->
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">จัดการรายการอุปกรณ์ตรวจสอบ</h2>
+                        <button type="button" class="btn btn-amber btn-sm" onclick="resetToDefaultItems()">รีเซ็ตเป็นรายการมาตรฐานสาขาบัวใหญ่</button>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label for="new-item-cat">หมวดหมู่</label>
+                            <select id="new-item-cat"></select>
+                        </div>
+                        <div style="display:flex; gap:8px; margin-bottom:14px;">
+                            <input type="text" id="new-item-name" placeholder="ชื่อรายการอุปกรณ์ใหม่...">
+                            <button type="button" class="btn btn-navy" onclick="addChecklistItem()">เพิ่ม</button>
+                        </div>
+                        <div id="manage-items-list" style="max-height:300px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+
+                <!-- Manage Inspectors -->
+                <div class="card">
+                    <div class="card-header"><h2 class="card-title">จัดการรายชื่อเจ้าหน้าที่ผู้ตรวจสอบ</h2></div>
+                    <div class="card-body">
+                        <div class="grid-2" style="gap:8px; margin-bottom:8px;">
+                            <input type="text" id="new-inspector-name" placeholder="ชื่อ-นามสกุล เจ้าหน้าที่...">
+                            <input type="text" id="new-inspector-position" placeholder="ตำแหน่ง (เช่น เจ้าพนักงานสรรพากรชำนาญงาน)">
+                        </div>
+                        <div style="margin-bottom:14px;">
+                            <button type="button" class="btn btn-navy btn-sm" onclick="addInspector()">เพิ่มรายชื่อเจ้าหน้าที่</button>
+                        </div>
+                        <div id="manage-inspectors-list" style="max-height:300px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- District Revenue Officer Info Card -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">ข้อมูลสรรพากรอำเภอ (ผู้รับรอง/ลงนามรายงาน)</h2></div>
+                <div class="card-body">
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="head-name-input">ชื่อ-สกุล สรรพากรอำเภอ</label>
+                            <input type="text" id="head-name-input" placeholder="เช่น นาย/นาง/นางสาว ...">
+                        </div>
+                        <div class="form-group">
+                            <label for="head-position-input">ตำแหน่ง</label>
+                            <input type="text" id="head-position-input" placeholder="เช่น สรรพากรอำเภอ / รักษาการในตำแหน่งสรรพากรอำเภอ">
+                        </div>
+                    </div>
+                    <div style="margin-top:12px;">
+                        <button type="button" class="btn btn-navy btn-sm" onclick="saveHeadOfficer()">บันทึกข้อมูลสรรพากรอำเภอ</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Custom Official Holidays Card -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">จัดการวันหยุดราชการพิเศษ / วันหยุดชดเชย</h2></div>
+                <div class="card-body">
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0;">
+                        ระบบแยกสีวันเสาร์-อาทิตย์และวันหยุดราชการประจำปีให้อัตโนมัติแล้ว หากมีวันหยุดทางศาสนา (เช่น มาฆบูชา, วิสาขบูชา, อาสาฬหบูชา) หรือวันหยุดชดเชย สามารถเพิ่มได้ที่นี่ครับ
+                    </p>
+                    <div class="grid-3" style="gap:8px; margin-bottom:10px;">
+                        <input type="date" id="new-holiday-date">
+                        <input type="text" id="new-holiday-name" placeholder="ชื่อวันหยุด เช่น วันวิสาขบูชา">
+                        <button type="button" class="btn btn-navy btn-sm" onclick="addCustomHoliday()">เพิ่มวันหยุดราชการ</button>
+                    </div>
+                    <div id="manage-holidays-list" style="max-height:220px; overflow-y:auto;"></div>
+                </div>
+            </div>
+
+            <!-- Backup & Restore JSON -->
+            <div class="card">
+                <div class="card-header"><h2 class="card-title">สำรองและกู้คืนข้อมูล (JSON Backup &amp; Restore)</h2></div>
+                <div class="card-body" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+                    <button type="button" class="btn btn-navy" onclick="exportJSON()">Export JSON (สำรองข้อมูลทั้งหมด)</button>
+                    <label class="btn btn-light" style="cursor:pointer;">
+                        <span>Import JSON (นำเข้าข้อมูล)</span>
+                        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+                    </label>
+                    <button type="button" class="btn btn-red" onclick="openClearDataModal()">ล้างข้อมูลการบันทึกทั้งหมด</button>
+                    <button type="button" class="btn btn-green" onclick="runAutoFill2026(true)">เติมข้อมูลปกติ (ม.ค.–พ.ย. 2569)</button>
+                    <span style="font-size:0.82rem; color:var(--text-muted);">แนะนำให้สำรองข้อมูลเป็นไฟล์ JSON เก็บไว้ใน Google Drive เป็นประจำ</span>
+                </div>
+            </div>
+
+            <!-- Google Sheets Database Sync -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">เชื่อมต่อฐานข้อมูลกลาง Google Sheets</h2>
+                    <span id="gsheet-badge" class="pill pill-resolved">ตั้งค่า URL แล้ว</span>
+                </div>
+                <div class="card-body">
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label for="gsheet-url">Google Apps Script Web App URL</label>
+                        <input type="url" id="gsheet-url" placeholder="https://script.google.com/macros/s/.../exec">
+                    </div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <button type="button" class="btn btn-navy btn-sm" onclick="saveSheetSettings()">บันทึก URL</button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="testSheetConnection()">ทดสอบการเชื่อมต่อ</button>
+                        <button type="button" class="btn btn-green btn-sm" onclick="syncAllToGoogleSheets()">ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets</button>
+                        <button type="button" class="btn btn-amber btn-sm" onclick="pullFromGoogleSheets()">ดึงข้อมูลล่าสุดจาก Google Sheets</button>
+                    </div>
+                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
+                        * ระบบจะบันทึกข้อมูลรายวันขึ้น Google Sheets อัตโนมัติทุกครั้งที่กด "บันทึกผลการตรวจสอบ" และสามารถกดซิงก์ทั้งหมดเพื่อส่งข้อมูลช่วง ม.ค.–พ.ย. 2569 ขึ้นฐานข้อมูลได้ทันที
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODALS ================= -->
+    <!-- Image Preview Modal -->
+    <div id="img-modal" class="modal-backdrop hidden" onclick="closeModal('img-modal')">
+        <div class="modal-box" style="max-width:780px;" onclick="event.stopPropagation()">
+            <div class="card-header">
+                <h3 class="card-title">รูปภาพหลักฐาน</h3>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('img-modal')">ปิด</button>
+            </div>
+            <div class="modal-body" style="text-align:center;">
+                <img id="img-modal-src" src="" alt="หลักฐาน" style="max-width:100%; max-height:70vh; border-radius:8px;">
+                <div id="img-modal-link" style="margin-top:10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LINE Summary Modal -->
+    <div id="line-modal" class="modal-backdrop hidden" onclick="closeModal('line-modal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="card-header">
+                <h3 class="card-title">ส่งรายงานผลประจำวันทาง LINE</h3>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('line-modal')">ปิด</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="line-text" rows="13" readonly style="font-size:0.86rem; background:#f8fafc; line-height:1.55;"></textarea>
+                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
+                    * กด <strong>"เปิดแอป LINE เพื่อส่ง"</strong> เพื่อส่งตรงเข้ากลุ่ม/แชตในแอป LINE หรือกด <strong>"คัดลอกข้อความ"</strong> เพื่อนำไปวางเองครับ
+                </div>
+            </div>
+            <div class="modal-footer" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-light" onclick="closeModal('line-modal')">ปิด</button>
+                <button type="button" class="btn btn-navy" onclick="copyLineText()">คัดลอกข้อความ</button>
+                <button type="button" class="btn btn-line" onclick="sendViaLineApp()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span>เปิดแอป LINE เพื่อส่ง</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- History Detail Modal -->
+    <div id="detail-modal" class="modal-backdrop hidden" onclick="closeModal('detail-modal')">
+        <div class="modal-box" style="max-width:820px;" onclick="event.stopPropagation()">
+            <div class="card-header">
+                <h3 class="card-title" id="detail-modal-title">รายงานผลการตรวจสอบประจำวัน</h3>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('detail-modal')">ปิด</button>
+            </div>
+            <div class="modal-body" id="detail-modal-body"></div>
+            <div class="modal-footer" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-light" onclick="closeModal('detail-modal')">ปิด</button>
+                <button type="button" class="btn btn-line" id="detail-modal-line-btn" onclick="openLineFromDetail()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                    <span>ส่งไลน์รายงานวันนี้</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Clear All Data Confirmation Modal -->
+    <div id="clear-data-modal" class="modal-backdrop hidden" onclick="closeModal('clear-data-modal')">
+        <div class="modal-box" style="max-width:460px;" onclick="event.stopPropagation()">
+            <div class="card-header">
+                <h3 class="card-title">ยืนยันการล้างข้อมูลการบันทึก</h3>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('clear-data-modal')">ปิด</button>
+            </div>
+            <div class="modal-body">
+                <p style="margin:0; font-size:0.9rem; color:var(--text-main);">
+                    คุณต้องการลบ <strong>ประวัติการตรวจสอบรายวัน</strong> และ <strong>เหตุการณ์พิเศษทั้งหมด</strong> เพื่อเริ่มใช้งานจริงหรือไม่?
+                </p>
+                <p style="margin:8px 0 0; font-size:0.82rem; color:var(--text-muted);">
+                    * รายการอุปกรณ์ตรวจสอบ รายชื่อเจ้าหน้าที่ ข้อมูลสรรพากรอำเภอ วันหยุดราชการ และการตั้งค่าจะยังคงอยู่ครบถ้วน
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" onclick="closeModal('clear-data-modal')">ยกเลิก</button>
+                <button type="button" class="btn btn-red" onclick="confirmClearAllLogs()">ยืนยันล้างข้อมูล</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay for PDF / Upload -->
+    <div id="loading-overlay" class="loading-overlay hidden">
+        <div class="spinner"></div>
+        <div id="loading-text">กำลังดำเนินการ...</div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script>
+        /* ================= CONSTANTS & STORAGE KEYS ================= */
+        const STORAGE_KEYS = {
+            items: 'buayai_itlog_items_v3',
+            inspectors: 'buayai_itlog_inspectors_v1',
+            headOfficer: 'buayai_itlog_head_v1',
+            logs: 'buayai_itlog_logs_v1',
+            incidents: 'buayai_itlog_incidents_v1',
+            gdrive: 'buayai_itlog_gdrive_v1',
+            gsheet: 'buayai_itlog_gsheet_v1',
+            customHolidays: 'buayai_itlog_holidays_v1',
+            autoFill2026: 'buayai_itlog_autofill_2026_v2'
+        };
+
+        const DEFAULT_GSHEET_URL = 'https://script.google.com/macros/s/AKfycbw33rU_6iHxCMnsB-Uraf87ADvlK7zaK_Taqw8o4vFWWrPNNBdJHaUZPoKMZfyhlIiJ/exec';
+
+        const OFFICIAL_2026_HOLIDAYS = {
+            '2026-01-02': 'วันหยุดราชการกรณีพิเศษ',
+            '2026-03-03': 'วันมาฆบูชา',
+            '2026-05-13': 'วันพืชมงคล',
+            '2026-05-31': 'วันวิสาขบูชา',
+            '2026-06-01': 'วันหยุดชดเชยวันวิสาขบูชา',
+            '2026-07-29': 'วันอาสาฬหบูชา',
+            '2026-07-30': 'วันเข้าพรรษา',
+            '2026-12-07': 'วันหยุดชดเชยวันพ่อแห่งชาติ',
+            '2026-12-16': 'วันหยุดราชการกรณีพิเศษ'
+        };
+
+        const FIXED_THAI_HOLIDAYS = {
+            '01-01': 'วันขึ้นปีใหม่',
+            '04-06': 'วันจักรี',
+            '04-13': 'วันสงกรานต์',
+            '04-14': 'วันสงกรานต์',
+            '04-15': 'วันสงกรานต์',
+            '05-04': 'วันฉัตรมงคล',
+            '06-03': 'วันเฉลิมพระชนมพรรษาสมเด็จพระนางเจ้าฯ พระบรมราชินี',
+            '07-28': 'วันเฉลิมพระชนมพรรษาพระบาทสมเด็จพระเจ้าอยู่หัว',
+            '08-12': 'วันแม่แห่งชาติ',
+            '10-13': 'วันนวมินทรมหาราช',
+            '10-23': 'วันปิยมหาราช',
+            '12-05': 'วันพ่อแห่งชาติ',
+            '12-10': 'วันรัฐธรรมนูญ',
+            '12-31': 'วันสิ้นปี'
+        };
+        const DEFAULT_INSPECTORS = [];
+
+        const SAMPLE_INSPECTOR_NAMES = [
+            'นายสมชาย รักบริการ',
+            'นางสาวพรทิพย์ ใจดี',
+            'นายวิชัย เทคโนโลยี'
+        ];
+
+        const INCIDENT_TYPES = [
+            'ไฟฟ้าดับ',
+            'หม้อแปลงระเบิด / ไฟกระชาก',
+            'อินเทอร์เน็ตล่ม',
+            'ระบบปรับอากาศขัดข้อง',
+            'อุปกรณ์ชำรุดฉุกเฉิน',
+            'อื่น ๆ'
+        ];
+
+        const THAI_MONTHS = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+
+        const CATEGORIES = [
+            'ระบบเครือข่ายและอินเทอร์เน็ต',
+            'คอมพิวเตอร์และอุปกรณ์ต่อพ่วง',
+            'ระบบสารสนเทศหลัก',
+            'ระบบไฟฟ้าและสิ่งแวดล้อม'
+        ];
+
+        const DEFAULT_ITEMS = [
+            // หมวดที่ 1: ระบบเครือข่ายและอินเทอร์เน็ต
+            { id: 'it-1', category: CATEGORIES[0], name: 'อินเทอร์เน็ต / LAN / VPN กรมสรรพากร' },
+            { id: 'it-2', category: CATEGORIES[0], name: 'Wi-Fi จุดบริการประชาชน' },
+            { id: 'it-3', category: CATEGORIES[0], name: 'อุปกรณ์กระจายสัญญาณ (Router / Switch)' },
+            // หมวดที่ 2: คอมพิวเตอร์และอุปกรณ์ต่อพ่วง
+            { id: 'it-4', category: CATEGORIES[1], name: 'คอมพิวเตอร์ช่องบริการ 1–8' },
+            { id: 'it-5', category: CATEGORIES[1], name: 'คอมพิวเตอร์จุดบริการประชาชน (Self-Service)' },
+            { id: 'it-6', category: CATEGORIES[1], name: 'เครื่องพิมพ์แบบและใบเสร็จ' },
+            { id: 'it-7', category: CATEGORIES[1], name: 'เครื่องสแกนเนอร์และเครื่องอ่านบัตรประชาชน' },
+            // หมวดที่ 3: ระบบสารสนเทศหลัก
+            { id: 'it-8', category: CATEGORIES[2], name: 'ระบบรับแบบออนไลน์ (e-Filing / D-MyTax)' },
+            { id: 'it-9', category: CATEGORIES[2], name: 'ระบบคิว (Buayai RD-Q) และจอแสดงผล' },
+            // หมวดที่ 4: ระบบไฟฟ้าและสิ่งแวดล้อม
+            { id: 'it-10', category: CATEGORIES[3], name: 'ระบบไฟฟ้าหลักและปลั๊กพ่วง' },
+            { id: 'it-11', category: CATEGORIES[3], name: 'เครื่องสำรองไฟ (UPS)' },
+            { id: 'it-12', category: CATEGORIES[3], name: 'เครื่องปรับอากาศห้องบริการและห้องอุปกรณ์' }
+        ];
+
+        const APPS_SCRIPT_CODE = `function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    if (data.action === 'ping') {
+      return ContentService.createTextOutput(JSON.stringify({ ok: true, message: 'เชื่อมต่อสำเร็จ' }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+    var folder = data.folderId ? DriveApp.getFolderById(data.folderId) : DriveApp.getRootFolder();
+    var contentType = data.mimeType || 'image/jpeg';
+    var base64Data = data.base64.split(',')[1] || data.base64;
+    var blob = Utilities.newBlob(Utilities.base64Decode(base64Data), contentType, data.filename || ('ITLog_' + Date.now() + '.jpg'));
+    var file = folder.createFile(blob);
+    file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Access.VIEW);
+    return ContentService.createTextOutput(JSON.stringify({
+      ok: true,
+      url: 'https://drive.google.com/uc?export=view&id=' + file.getId(),
+      viewUrl: file.getUrl(),
+      fileId: file.getId()
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+
+        /* ================= APP STATE ================= */
+        let items = [];
+        let inspectors = [];
+        let headOfficer = { name: '', position: 'สรรพากรอำเภอ' };
+        let logs = [];
+        let incidents = [];
+        let gdrive = { url: '', folderId: '' };
+        let gsheetUrl = DEFAULT_GSHEET_URL;
+        let customHolidays = {};
+
+        let currentChecks = {};
+        let selectedIncidentType = INCIDENT_TYPES[0];
+        let currentIncidentPhoto = '';
+        let editingIncidentId = null;
+        let editingItemId = null;
+        let editingInspectorIdx = null;
+
+        /* ================= UTILITIES ================= */
+        function readStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+
+        function writeStorage(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+                return true;
+            } catch (err) {
+                showToast('พื้นที่จัดเก็บเบราว์เซอร์เต็ม แนะนำให้สำรองและลบรูปเก่าบางส่วน', 'error');
+                return false;
+            }
+        }
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getNowTimeStr() {
+            const d = new Date();
+            return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} น.`;
+        }
+
+        function formatThaiDate(dateStr) {
+            if (!dateStr) return '-';
+            const p = dateStr.split('-');
+            if (p.length !== 3) return dateStr;
+            const y = parseInt(p[0], 10) + 543;
+            const m = parseInt(p[1], 10) - 1;
+            const d = parseInt(p[2], 10);
+            return `${d} ${THAI_MONTHS[m] || ''} ${y}`;
+        }
+
+        function formatThaiMonthYear(ym) {
+            if (!ym) return '-';
+            const p = ym.split('-');
+            return `${THAI_MONTHS[parseInt(p[1], 10) - 1]} พ.ศ. ${parseInt(p[0], 10) + 543}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function showToast(msg, type = '') {
+            const el = document.getElementById('toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.className = 'toast' + (type ? ' ' + type : '');
+            el.classList.remove('hidden');
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(() => {
+                el.classList.add('hidden');
+            }, 3200);
+        }
+
+        function showLoading(text = 'กำลังดำเนินการ...') {
+            const overlay = document.getElementById('loading-overlay');
+            const label = document.getElementById('loading-text');
+            if (label) label.textContent = text;
+            if (overlay) overlay.classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            const overlay = document.getElementById('loading-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function formatInspectorLabel(ins) {
+            if (!ins) return '-';
+            if (typeof ins === 'string') return ins;
+            return ins.position ? `${ins.name} (${ins.position})` : ins.name;
+        }
+
+        function normalizeInspectors(list) {
+            if (!Array.isArray(list)) return [];
+            return list.map(item => typeof item === 'string'
+                ? { name: item, position: '' }
+                : { name: item.name || '', position: item.position || '' }
+            ).filter(item => item.name.trim() !== '');
+        }
+
+        function getDayHolidayInfo(dateStr) {
+            if (!dateStr) return { isWeekend: false, isHoliday: false, label: '' };
+            const d = new Date(dateStr + 'T00:00:00');
+            const dow = d.getDay();
+            const isWeekend = (dow === 0 || dow === 6);
+            const mmdd = dateStr.slice(5, 10);
+            const holidayName = customHolidays[dateStr] || OFFICIAL_2026_HOLIDAYS[dateStr] || FIXED_THAI_HOLIDAYS[mmdd] || '';
+            if (holidayName) {
+                return { isWeekend, isHoliday: true, label: holidayName };
+            }
+            if (isWeekend) {
+                return { isWeekend: true, isHoliday: false, label: dow === 0 ? 'วันอาทิตย์' : 'วันเสาร์' };
+            }
+            return { isWeekend: false, isHoliday: false, label: '' };
+        }
+
+        function loadAllData() {
+            items = readStorage(STORAGE_KEYS.items, null);
+            if (!Array.isArray(items) || items.length === 0) {
+                items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                writeStorage(STORAGE_KEYS.items, items);
+            }
+
+            inspectors = normalizeInspectors(readStorage(STORAGE_KEYS.inspectors, null));
+            const filteredInspectors = inspectors.filter(ins => !SAMPLE_INSPECTOR_NAMES.includes(ins.name));
+            if (filteredInspectors.length !== inspectors.length) {
+                inspectors = filteredInspectors;
+                writeStorage(STORAGE_KEYS.inspectors, inspectors);
+            }
+
+            const savedHead = readStorage(STORAGE_KEYS.headOfficer, null);
+            if (savedHead && typeof savedHead === 'object') {
+                headOfficer = { name: savedHead.name || '', position: savedHead.position || 'สรรพากรอำเภอ' };
+            }
+
+            logs = readStorage(STORAGE_KEYS.logs, null);
+            if (!Array.isArray(logs)) {
+                logs = [];
+                writeStorage(STORAGE_KEYS.logs, logs);
+            } else {
+                const cleanLogs = logs.filter(l => l.id !== 'LOG-SAMPLE-1');
+                if (cleanLogs.length !== logs.length) {
+                    logs = cleanLogs;
+                    writeStorage(STORAGE_KEYS.logs, logs);
+                }
+            }
+
+            incidents = readStorage(STORAGE_KEYS.incidents, []);
+            if (!Array.isArray(incidents)) incidents = [];
+            gdrive = readStorage(STORAGE_KEYS.gdrive, { url: '', folderId: '' });
+            gsheetUrl = readStorage(STORAGE_KEYS.gsheet, DEFAULT_GSHEET_URL) || DEFAULT_GSHEET_URL;
+            customHolidays = readStorage(STORAGE_KEYS.customHolidays, {});
+
+            if (!localStorage.getItem(STORAGE_KEYS.autoFill2026)) {
+                runAutoFill2026(false);
+                try { localStorage.setItem(STORAGE_KEYS.autoFill2026, 'done'); } catch (e) {}
+            }
+        }
+
+        function runAutoFill2026(showFeedback) {
+            const defaultInspector = inspectors.length > 0 ? formatInspectorLabel(inspectors[0]) : '-';
+            // ลบข้อมูลเดิมในช่วง ม.ค. - พ.ย. 2569 เพื่อเขียนทับทั้งหมด (รวมถึงลบวันที่เคยบันทึกตรงวันหยุดราชการ)
+            logs = logs.filter(l => !(l.date >= '2026-01-01' && l.date <= '2026-11-30'));
+            let added = 0;
+
+            const cur = new Date(2026, 0, 1); // 1 ม.ค. 2569
+            const end = new Date(2026, 10, 30); // 30 พ.ย. 2569
+
+            while (cur <= end) {
+                const dateStr = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                const hInfo = getDayHolidayInfo(dateStr);
+                if (!hInfo.isWeekend && !hInfo.isHoliday) {
+                    const results = items.map(it => ({
+                        itemId: it.id,
+                        status: 'normal',
+                        note: '',
+                        fix: '',
+                        followUpStatus: 'resolved',
+                        updatedAt: '08:30 น.',
+                        photo: '',
+                        driveUrl: ''
+                    }));
+                    logs.push({
+                        id: 'LOG-AF-' + dateStr,
+                        date: dateStr,
+                        inspector: defaultInspector,
+                        isBackdated: false,
+                        savedAt: formatThaiDate(dateStr) + ' 08:30 น.',
+                        results
+                    });
+                    added++;
+                }
+                cur.setDate(cur.getDate() + 1);
+            }
+
+            logs.sort((a, b) => b.date.localeCompare(a.date));
+            writeStorage(STORAGE_KEYS.logs, logs);
+            if (showFeedback) {
+                onDateChange();
+                updateClockAndReminder();
+                if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+                if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
+                if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+                showToast(`เขียนทับข้อมูลสถานะ "ปกติ" ครบ ${added} วันทำการ (ม.ค.–พ.ย. 2569) เรียบร้อยแล้ว`, 'success');
+            }
+        }
+
+        /* ================= NAVIGATION & CLOCK ================= */
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tab);
+            });
+            const target = document.getElementById('tab-' + tab);
+            if (target) target.classList.remove('hidden');
+
+            if (tab === 'issues') renderIssues();
+            else if (tab === 'analytics') renderAnalytics();
+            else if (tab === 'monthly') renderMonthlyReport();
+            else if (tab === 'history') renderHistory();
+            else if (tab === 'settings') renderSettingsLists();
+            else if (tab === 'form') {
+                renderChecklist();
+                renderDailyIncidents();
+            }
+        }
+
+        function goMonthlyAndPrint() {
+            switchTab('monthly');
+            setTimeout(() => window.print(), 250);
+        }
+
+        function updateClockAndReminder() {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+
+            const clockEl = document.getElementById('live-clock');
+            if (clockEl) clockEl.textContent = `เวลา ${hh}:${mm}:${ss}`;
+
+            let pendingCount = 0;
+            logs.forEach(l => {
+                (l.results || []).forEach(r => {
+                    if ((r.status === 'watch' || r.status === 'issue') && r.followUpStatus !== 'resolved') {
+                        pendingCount++;
+                    }
+                });
+            });
+            incidents.forEach(inc => {
+                if (inc.status !== 'resolved') pendingCount++;
+            });
+
+            const badgeEl = document.getElementById('issues-badge');
+            if (badgeEl) {
+                badgeEl.textContent = String(pendingCount);
+                badgeEl.classList.toggle('hidden', pendingCount === 0);
+            }
+
+            const bannerEl = document.getElementById('eod-banner');
+            const textEl = document.getElementById('eod-text');
+            const cdEl = document.getElementById('eod-countdown');
+            if (!bannerEl || !textEl || !cdEl) return;
+
+            if (pendingCount > 0) {
+                bannerEl.classList.remove('hidden');
+                textEl.textContent = `มีรายการค้างแก้ไข ${pendingCount} รายการ กรุณาอัปเดตผลการแก้ไขก่อนสิ้นวันทำการ (16:30 น.)`;
+                const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 16, 30, 0);
+                const diffSec = Math.floor((target - now) / 1000);
+                if (diffSec > 0) {
+                    const dh = String(Math.floor(diffSec / 3600)).padStart(2, '0');
+                    const dm = String(Math.floor((diffSec % 3600) / 60)).padStart(2, '0');
+                    const ds = String(diffSec % 60).padStart(2, '0');
+                    cdEl.textContent = `${dh}:${dm}:${ds}`;
+                } else {
+                    cdEl.textContent = 'เลยเวลา 16:30 น.';
+                }
+            } else {
+                bannerEl.classList.add('hidden');
+            }
+        }
+
+        /* ================= TAB 1: DAILY CHECKLIST ================= */
+        function resetCurrentChecks() {
+            currentChecks = {};
+            items.forEach(it => {
+                currentChecks[it.id] = {
+                    status: '',
+                    note: '',
+                    fix: '',
+                    followUpStatus: 'pending',
+                    updatedAt: '',
+                    photo: '',
+                    driveUrl: ''
+                };
+            });
+        }
+
+        function shiftDate(delta) {
+            const inp = document.getElementById('check-date');
+            const d = inp.value ? new Date(inp.value + 'T00:00:00') : new Date();
+            d.setDate(d.getDate() + delta);
+            inp.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            onDateChange();
+        }
+
+        function goToday() {
+            document.getElementById('check-date').value = getTodayStr();
+            onDateChange();
+        }
+
+        function onDateChange() {
+            const date = document.getElementById('check-date').value || getTodayStr();
+            document.getElementById('check-date-thai').textContent = `(${formatThaiDate(date)})`;
+
+            const existing = logs.find(l => l.date === date);
+            resetCurrentChecks();
+            if (existing && Array.isArray(existing.results)) {
+                existing.results.forEach(r => {
+                    currentChecks[r.itemId] = {
+                        status: r.status || '',
+                        note: r.note || '',
+                        fix: r.fix || '',
+                        followUpStatus: r.followUpStatus || 'pending',
+                        updatedAt: r.updatedAt || '',
+                        photo: r.photo || '',
+                        driveUrl: r.driveUrl || ''
+                    };
+                });
+                const sel = document.getElementById('inspector-select');
+                if (existing.inspector) {
+                    const matched = inspectors.find(i => formatInspectorLabel(i) === existing.inspector || i.name === existing.inspector);
+                    if (matched) sel.value = formatInspectorLabel(matched);
+                }
+            }
+
+            const alertEl = document.getElementById('backdate-alert');
+            const pillEl = document.getElementById('backdate-status-pill');
+            if (date < getTodayStr()) {
+                alertEl.classList.remove('hidden');
+                document.getElementById('backdate-msg').textContent = `โหมดบันทึกข้อมูลย้อนหลัง — วันที่ ${formatThaiDate(date)}`;
+                if (existing) {
+                    pillEl.className = 'pill pill-resolved';
+                    pillEl.textContent = 'มีข้อมูลบันทึกแล้ว';
+                } else {
+                    pillEl.className = 'pill pill-pending';
+                    pillEl.textContent = 'ยังไม่มีบันทึก';
+                }
+            } else {
+                alertEl.classList.add('hidden');
+            }
+
+            const hInfo = getDayHolidayInfo(date);
+            const hAlert = document.getElementById('holiday-alert');
+            if (hAlert) {
+                if (hInfo.isHoliday) {
+                    hAlert.classList.remove('hidden');
+                    document.getElementById('holiday-msg').textContent = `วันหยุดราชการ: ${hInfo.label} (${formatThaiDate(date)}) — ปกติไม่ต้องบันทึกตรวจเช็กวันทำการ`;
+                } else if (hInfo.isWeekend) {
+                    hAlert.classList.remove('hidden');
+                    document.getElementById('holiday-msg').textContent = `วันหยุดเสาร์-อาทิตย์ (${hInfo.label}ที่ ${formatThaiDate(date)}) — โปรดตรวจสอบว่าต้องการบันทึกในวันนี้จริงหรือไม่`;
+                } else {
+                    hAlert.classList.add('hidden');
+                }
+            }
+
+            renderChecklist();
+            renderDailyIncidents();
+        }
+
+        function renderInspectorDropdown() {
+            const sel = document.getElementById('inspector-select');
+            const cur = sel.value;
+            if (inspectors.length === 0) {
+                sel.innerHTML = `<option value="">-- กรุณาเพิ่มรายชื่อเจ้าหน้าที่ในหน้าตั้งค่า --</option>`;
+                return;
+            }
+            sel.innerHTML = inspectors.map(ins => {
+                const label = formatInspectorLabel(ins);
+                return `<option value="${escapeHtml(label)}">${escapeHtml(label)}</option>`;
+            }).join('');
+            if (cur && [...sel.options].some(o => o.value === cur)) sel.value = cur;
+        }
+
+        function renderChecklist() {
+            const container = document.getElementById('checklist-container');
+            let html = '';
+            CATEGORIES.forEach(cat => {
+                const catItems = items.filter(it => it.category === cat);
+                if (catItems.length === 0) return;
+                html += `<div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">${escapeHtml(cat)}</h3>
+                        <span class="pill pill-header">${catItems.length} รายการ</span>
+                    </div>
+                    <div class="card-body">`;
+                catItems.forEach(it => {
+                    const c = currentChecks[it.id] || { status: '', note: '', fix: '', followUpStatus: 'pending', updatedAt: '', photo: '', driveUrl: '' };
+                    const isProb = c.status === 'watch' || c.status === 'issue';
+                    html += `<div class="check-item ${c.status === 'watch' ? 'st-watch' : c.status === 'issue' ? 'st-issue' : ''}">
+                        <div class="check-row">
+                            <div class="check-name">${escapeHtml(it.name)}</div>
+                            <div class="status-btns">
+                                <button type="button" class="st-btn normal ${c.status === 'normal' ? 'active' : ''}" onclick="setItemStatus('${it.id}','normal')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+                                    <span>ปกติ</span>
+                                </button>
+                                <button type="button" class="st-btn watch ${c.status === 'watch' ? 'active' : ''}" onclick="setItemStatus('${it.id}','watch')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                                    <span>เฝ้าระวัง</span>
+                                </button>
+                                <button type="button" class="st-btn issue ${c.status === 'issue' ? 'active' : ''}" onclick="setItemStatus('${it.id}','issue')">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+                                    <span>พบปัญหา</span>
+                                </button>
+                            </div>
+                        </div>`;
+                    if (isProb) {
+                        html += `<div class="issue-detail-box">
+                            <div class="grid-2">
+                                <div class="form-group">
+                                    <label>รายละเอียดปัญหาที่พบ</label>
+                                    <textarea rows="2" placeholder="ระบุอาการหรือปัญหาที่เกิด..." oninput="updateCheckField('${it.id}','note',this.value)">${escapeHtml(c.note)}</textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>การแจ้ง / การแก้ไขเบื้องต้น</label>
+                                    <textarea rows="2" placeholder="ระบุผู้รับแจ้งหรือวิธีแก้ไข..." oninput="updateCheckField('${it.id}','fix',this.value)">${escapeHtml(c.fix)}</textarea>
+                                </div>
+                            </div>
+                            <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                                <div class="followup-toggle">
+                                    <button type="button" class="btn btn-sm ${c.followUpStatus !== 'resolved' ? 'btn-amber' : 'btn-light'}" onclick="setFollowUp('${it.id}','pending')">รอดำเนินการ/รอแก้ไข</button>
+                                    <button type="button" class="btn btn-sm ${c.followUpStatus === 'resolved' ? 'btn-green' : 'btn-light'}" onclick="setFollowUp('${it.id}','resolved')">แก้ไขเรียบร้อยแล้ว</button>
+                                </div>
+                                <span style="font-size:0.78rem; color:var(--text-muted);">อัปเดตล่าสุด: ${escapeHtml(c.updatedAt || '-')}</span>
+                            </div>
+                            <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+                                <label class="btn btn-light btn-sm" style="cursor:pointer;">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                                    <span>แนบรูปถ่ายหลักฐาน</span>
+                                    <input type="file" accept="image/*" style="display:none;" onchange="handleItemPhotoSelect(event, '${it.id}')">
+                                </label>
+                                ${c.photo ? `<img src="${c.photo}" class="photo-thumb" alt="หลักฐาน" onclick="openImgModal('${c.photo}','${escapeHtml(c.driveUrl || '')}')">` : ''}
+                                ${c.photo && gdrive.url ? `<button type="button" class="btn btn-navy btn-sm" onclick="uploadItemPhotoToDrive('${it.id}')">อัปโหลดขึ้น Google Drive</button>` : ''}
+                                ${c.driveUrl ? `<a href="${escapeHtml(c.driveUrl)}" target="_blank" class="pill pill-resolved" style="text-decoration:none;">เก็บใน Google Drive แล้ว</a>` : ''}
+                            </div>
+                        </div>`;
+                    }
+                    html += `</div>`;
+                });
+                html += `</div></div>`;
+            });
+            container.innerHTML = html;
+            updateDailySummaryPills();
+        }
+
+        function updateDailySummaryPills() {
+            let n = 0, w = 0, i = 0, none = 0;
+            items.forEach(it => {
+                const st = (currentChecks[it.id] || {}).status;
+                if (st === 'normal') n++;
+                else if (st === 'watch') w++;
+                else if (st === 'issue') i++;
+                else none++;
+            });
+            document.getElementById('daily-summary-pills').innerHTML = `
+                <span class="pill pill-normal">ปกติ ${n}</span>
+                <span class="pill pill-watch">เฝ้าระวัง ${w}</span>
+                <span class="pill pill-issue">พบปัญหา ${i}</span>
+                ${none > 0 ? `<span class="pill" style="background:#e2e8f0;color:#334155;">ยังไม่เลือก ${none}</span>` : ''}
+            `;
+        }
+
+        function setItemStatus(itemId, status) {
+            if (!currentChecks[itemId]) currentChecks[itemId] = { followUpStatus: 'pending', note: '', fix: '', photo: '', driveUrl: '' };
+            currentChecks[itemId].status = status;
+            currentChecks[itemId].updatedAt = getNowTimeStr();
+            if (status === 'normal') currentChecks[itemId].followUpStatus = 'resolved';
+            else if (!currentChecks[itemId].followUpStatus) currentChecks[itemId].followUpStatus = 'pending';
+            renderChecklist();
+        }
+
+        function updateCheckField(itemId, field, value) {
+            if (!currentChecks[itemId]) return;
+            currentChecks[itemId][field] = value;
+            currentChecks[itemId].updatedAt = getNowTimeStr();
+        }
+
+        function setFollowUp(itemId, st) {
+            if (!currentChecks[itemId]) return;
+            currentChecks[itemId].followUpStatus = st;
+            currentChecks[itemId].updatedAt = getNowTimeStr();
+            renderChecklist();
+        }
+
+        function markAllNormal() {
+            items.forEach(it => {
+                currentChecks[it.id] = {
+                    ...(currentChecks[it.id] || {}),
+                    status: 'normal',
+                    followUpStatus: 'resolved',
+                    updatedAt: getNowTimeStr()
+                };
+            });
+            renderChecklist();
+            showToast('ตั้งค่าทุกรายการเป็น "ปกติ" แล้ว', 'success');
+        }
+
+        function clearCurrentForm() {
+            resetCurrentChecks();
+            renderChecklist();
+            showToast('ล้างค่าบนหน้าจอแล้ว');
+        }
+
+        function resizeImageFile(file, maxWidth = 640) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(img.width * scale);
+                        canvas.height = Math.round(img.height * scale);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handleItemPhotoSelect(event, itemId) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                const dataUrl = await resizeImageFile(file, 640);
+                currentChecks[itemId].photo = dataUrl;
+                currentChecks[itemId].updatedAt = getNowTimeStr();
+                renderChecklist();
+                showToast('แนบรูปถ่ายหลักฐานเรียบร้อยแล้ว', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+            }
+        }
+
+        function saveDailyLog() {
+            const date = document.getElementById('check-date').value || getTodayStr();
+            const inspector = document.getElementById('inspector-select').value || formatInspectorLabel(inspectors[0]) || '-';
+            const results = items.map(it => {
+                const c = currentChecks[it.id] || {};
+                return {
+                    itemId: it.id,
+                    status: c.status || 'normal',
+                    note: c.note || '',
+                    fix: c.fix || '',
+                    followUpStatus: (c.status === 'watch' || c.status === 'issue') ? (c.followUpStatus || 'pending') : 'resolved',
+                    updatedAt: c.updatedAt || getNowTimeStr(),
+                    photo: c.photo || '',
+                    driveUrl: c.driveUrl || ''
+                };
+            });
+
+            const isBackdated = date < getTodayStr();
+            const idx = logs.findIndex(l => l.date === date);
+            const record = {
+                id: 'LOG-' + Date.now(),
+                date,
+                inspector,
+                isBackdated,
+                savedAt: formatThaiDate(getTodayStr()) + ' ' + getNowTimeStr(),
+                results
+            };
+            if (idx !== -1) logs[idx] = record;
+            else logs.unshift(record);
+
+            writeStorage(STORAGE_KEYS.logs, logs);
+            onDateChange();
+            updateClockAndReminder();
+            showToast(isBackdated ? 'บันทึกข้อมูลย้อนหลังเรียบร้อยแล้ว' : 'บันทึกผลการตรวจสอบประจำวันเรียบร้อยแล้ว', 'success');
+            if (gsheetUrl) {
+                syncRecordToSheet(record);
+            }
+        }
+
+        function renderIncidentChips() {
+            const wrap = document.getElementById('incident-chips');
+            if (!wrap) return;
+            wrap.innerHTML = INCIDENT_TYPES.map(t =>
+                `<button type="button" class="chip-btn ${selectedIncidentType === t ? 'active' : ''}" onclick="selectIncidentType('${escapeHtml(t)}')">${escapeHtml(t)}</button>`
+            ).join('');
+        }
+
+        function selectIncidentType(type) {
+            selectedIncidentType = type;
+            renderIncidentChips();
+        }
+
+        async function handleIncidentPhotoSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            try {
+                currentIncidentPhoto = await resizeImageFile(file, 640);
+                const prev = document.getElementById('inc-photo-preview');
+                if (prev) {
+                    prev.classList.remove('hidden');
+                    prev.innerHTML = `<img src="${currentIncidentPhoto}" class="photo-thumb" alt="หลักฐาน" onclick="openImgModal('${currentIncidentPhoto}','')">
+                        <button type="button" class="btn btn-red btn-sm" onclick="clearIncidentPhoto()">ลบรูป</button>`;
+                }
+                showToast('แนบรูปถ่ายเหตุการณ์พิเศษแล้ว', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถอ่านไฟล์รูปภาพได้', 'error');
+            }
+        }
+
+        function clearIncidentPhoto() {
+            currentIncidentPhoto = '';
+            document.getElementById('inc-photo').value = '';
+            const prev = document.getElementById('inc-photo-preview');
+            prev.classList.add('hidden');
+            prev.innerHTML = '';
+        }
+
+        function saveIncident() {
+            const date = document.getElementById('check-date').value || getTodayStr();
+            const time = document.getElementById('inc-time').value.trim();
+            const status = document.getElementById('inc-status').value;
+            const impact = document.getElementById('inc-impact').value.trim();
+            const action = document.getElementById('inc-action').value.trim();
+
+            if (!impact && !action) {
+                showToast('กรุณาระบุผลกระทบหรือการแก้ไขอย่างน้อย 1 ช่อง', 'error');
+                return;
+            }
+
+            if (editingIncidentId) {
+                const idx = incidents.findIndex(x => x.id === editingIncidentId);
+                if (idx !== -1) {
+                    incidents[idx] = {
+                        ...incidents[idx],
+                        date,
+                        type: selectedIncidentType,
+                        time,
+                        status,
+                        impact,
+                        action,
+                        photo: currentIncidentPhoto || incidents[idx].photo || '',
+                        updatedAt: getNowTimeStr()
+                    };
+                }
+                showToast('อัปเดตเหตุการณ์พิเศษเรียบร้อยแล้ว', 'success');
+            } else {
+                incidents.unshift({
+                    id: 'INC-' + Date.now(),
+                    date,
+                    type: selectedIncidentType,
+                    time,
+                    status,
+                    impact,
+                    action,
+                    photo: currentIncidentPhoto,
+                    driveUrl: '',
+                    updatedAt: getNowTimeStr()
+                });
+                showToast('เพิ่มเหตุการณ์พิเศษเรียบร้อยแล้ว', 'success');
+            }
+
+            writeStorage(STORAGE_KEYS.incidents, incidents);
+            resetIncidentForm();
+            renderDailyIncidents();
+            updateClockAndReminder();
+        }
+
+        function resetIncidentForm() {
+            editingIncidentId = null;
+            document.getElementById('inc-time').value = '';
+            document.getElementById('inc-status').value = 'pending';
+            document.getElementById('inc-impact').value = '';
+            document.getElementById('inc-action').value = '';
+            document.getElementById('inc-submit-label').textContent = 'เพิ่มเหตุการณ์พิเศษ';
+            document.getElementById('inc-cancel-edit').classList.add('hidden');
+            clearIncidentPhoto();
+        }
+
+        function editIncident(id) {
+            const inc = incidents.find(x => x.id === id);
+            if (!inc) return;
+            editingIncidentId = id;
+            selectedIncidentType = inc.type;
+            renderIncidentChips();
+            document.getElementById('inc-time').value = inc.time || '';
+            document.getElementById('inc-status').value = inc.status || 'pending';
+            document.getElementById('inc-impact').value = inc.impact || '';
+            document.getElementById('inc-action').value = inc.action || '';
+            document.getElementById('inc-submit-label').textContent = 'บันทึกการแก้ไขเหตุการณ์';
+            document.getElementById('inc-cancel-edit').classList.remove('hidden');
+            if (inc.photo) {
+                currentIncidentPhoto = inc.photo;
+                const prev = document.getElementById('inc-photo-preview');
+                prev.classList.remove('hidden');
+                prev.innerHTML = `<img src="${inc.photo}" class="photo-thumb" onclick="openImgModal('${inc.photo}','${escapeHtml(inc.driveUrl || '')}')">`;
+            }
+        }
+
+        function deleteIncident(id) {
+            incidents = incidents.filter(x => x.id !== id);
+            writeStorage(STORAGE_KEYS.incidents, incidents);
+            renderDailyIncidents();
+            updateClockAndReminder();
+            showToast('ลบเหตุการณ์พิเศษแล้ว');
+        }
+
+        function renderDailyIncidents() {
+            const date = document.getElementById('check-date').value || getTodayStr();
+            const list = incidents.filter(x => x.date === date);
+            const wrap = document.getElementById('daily-incidents-list');
+            if (list.length === 0) {
+                wrap.innerHTML = `<div style="font-size:0.84rem; color:var(--text-muted); text-align:center; padding:8px;">ไม่มีเหตุการณ์ไม่คาดฝันในวันนี้</div>`;
+                return;
+            }
+            wrap.innerHTML = list.map(inc => `
+                <div class="check-item" style="background:#f8fafc;">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                            <span class="pill pill-special">เหตุการณ์พิเศษ</span>
+                            <strong>${escapeHtml(inc.type)}</strong>
+                            ${inc.time ? `<span style="font-size:0.8rem; color:var(--text-muted);">(${escapeHtml(inc.time)})</span>` : ''}
+                            <span class="pill ${inc.status === 'resolved' ? 'pill-resolved' : 'pill-pending'}">${inc.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ'}</span>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            <button type="button" class="btn btn-light btn-sm" onclick="editIncident('${inc.id}')">แก้ไข</button>
+                            <button type="button" class="btn btn-red btn-sm" onclick="deleteIncident('${inc.id}')">ลบ</button>
+                        </div>
+                    </div>
+                    <div style="margin-top:6px; font-size:0.85rem;">
+                        <div><strong>ผลกระทบ:</strong> ${escapeHtml(inc.impact || '-')}</div>
+                        <div><strong>การแก้ไข/ประสานงาน:</strong> ${escapeHtml(inc.action || '-')}</div>
+                    </div>
+                    ${inc.photo ? `<div style="margin-top:8px;"><img src="${inc.photo}" class="photo-thumb" onclick="openImgModal('${inc.photo}','${escapeHtml(inc.driveUrl || '')}')"></div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        /* ================= TAB 2: ISSUE TRACKER ================= */
+        function renderIssues() {
+            const fStatus = document.getElementById('issue-filter-status').value;
+            const fType = document.getElementById('issue-filter-type').value;
+            const rows = [];
+
+            if (fType === 'all' || fType === 'checklist') {
+                logs.forEach(l => {
+                    (l.results || []).forEach(r => {
+                        if (r.status === 'watch' || r.status === 'issue') {
+                            const st = r.followUpStatus === 'resolved' ? 'resolved' : 'pending';
+                            if (fStatus !== 'all' && fStatus !== st) return;
+                            const it = items.find(x => x.id === r.itemId);
+                            rows.push({
+                                kind: 'checklist',
+                                logId: l.id,
+                                itemId: r.itemId,
+                                date: l.date,
+                                title: it ? it.name : 'รายการอุปกรณ์',
+                                severity: r.status,
+                                status: st,
+                                note: r.note || '-',
+                                fix: r.fix || '-',
+                                updatedAt: r.updatedAt || '-',
+                                photo: r.photo || '',
+                                driveUrl: r.driveUrl || ''
+                            });
+                        }
+                    });
+                });
+            }
+
+            if (fType === 'all' || fType === 'incident') {
+                incidents.forEach(inc => {
+                    const st = inc.status === 'resolved' ? 'resolved' : 'pending';
+                    if (fStatus !== 'all' && fStatus !== st) return;
+                    rows.push({
+                        kind: 'incident',
+                        incId: inc.id,
+                        date: inc.date,
+                        title: inc.type + (inc.time ? ` (${inc.time})` : ''),
+                        severity: 'special',
+                        status: st,
+                        note: inc.impact || '-',
+                        fix: inc.action || '-',
+                        updatedAt: inc.updatedAt || '-',
+                        photo: inc.photo || '',
+                        driveUrl: inc.driveUrl || ''
+                    });
+                });
+            }
+
+            rows.sort((a, b) => b.date.localeCompare(a.date));
+            const wrap = document.getElementById('issues-list-container');
+            if (rows.length === 0) {
+                wrap.innerHTML = `<div style="text-align:center; padding:26px; color:var(--text-muted);">ไม่พบรายการปัญหาหรือเหตุการณ์พิเศษตามเงื่อนไขที่เลือก</div>`;
+                return;
+            }
+            wrap.innerHTML = rows.map(row => `
+                <div class="check-item">
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+                            ${row.kind === 'incident'
+                                ? `<span class="pill pill-special">เหตุการณ์พิเศษ</span>`
+                                : `<span class="pill ${row.severity === 'issue' ? 'pill-issue' : 'pill-watch'}">${row.severity === 'issue' ? 'พบปัญหา' : 'เฝ้าระวัง'}</span>`
+                            }
+                            <strong>${escapeHtml(row.title)}</strong>
+                            <span style="font-size:0.8rem; color:var(--text-muted);">${formatThaiDate(row.date)}</span>
+                            <span class="pill ${row.status === 'resolved' ? 'pill-resolved' : 'pill-pending'}">${row.status === 'resolved' ? 'แก้ไขเรียบร้อยแล้ว' : 'รอดำเนินการ'}</span>
+                        </div>
+                        <div style="display:flex; gap:6px;">
+                            ${row.status !== 'resolved'
+                                ? `<button type="button" class="btn btn-green btn-sm" onclick="${row.kind === 'incident' ? `resolveIncident('${row.incId}')` : `resolveChecklistIssue('${row.logId}','${row.itemId}')`}">ทำเครื่องหมายแก้ไขเรียบร้อยแล้ว</button>`
+                                : ''
+                            }
+                        </div>
+                    </div>
+                    <div style="margin-top:8px; font-size:0.86rem; display:grid; gap:3px;">
+                        <div><strong>รายละเอียด / ผลกระทบ:</strong> ${escapeHtml(row.note)}</div>
+                        <div><strong>การแก้ไข / ประสานงาน:</strong> ${escapeHtml(row.fix)}</div>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">อัปเดตล่าสุด: ${escapeHtml(row.updatedAt)}</div>
+                    </div>
+                    ${row.photo ? `<div style="margin-top:8px;"><img src="${row.photo}" class="photo-thumb" onclick="openImgModal('${row.photo}','${escapeHtml(row.driveUrl)}')"></div>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function resolveChecklistIssue(logId, itemId) {
+            const log = logs.find(l => l.id === logId);
+            if (!log) return;
+            const r = (log.results || []).find(x => x.itemId === itemId);
+            if (!r) return;
+            r.followUpStatus = 'resolved';
+            r.updatedAt = getNowTimeStr();
+            writeStorage(STORAGE_KEYS.logs, logs);
+            renderIssues();
+            updateClockAndReminder();
+            showToast('อัปเดตสถานะเป็นแก้ไขเรียบร้อยแล้ว', 'success');
+        }
+
+        function resolveIncident(incId) {
+            const inc = incidents.find(x => x.id === incId);
+            if (!inc) return;
+            inc.status = 'resolved';
+            inc.updatedAt = getNowTimeStr();
+            writeStorage(STORAGE_KEYS.incidents, incidents);
+            renderIssues();
+            updateClockAndReminder();
+            showToast('อัปเดตเหตุการณ์พิเศษเป็นคลี่คลายแล้ว', 'success');
+        }
+
+        /* ================= MONTH/YEAR SELECTORS ================= */
+        function populateMonthYearSelectors(mId, yId) {
+            const mEl = document.getElementById(mId);
+            const yEl = document.getElementById(yId);
+            if (!mEl || !yEl) return;
+            mEl.innerHTML = THAI_MONTHS.map((m, i) => `<option value="${String(i + 1).padStart(2, '0')}">${m}</option>`).join('');
+            let yHtml = '';
+            for (let y = 2023; y <= 2029; y++) {
+                yHtml += `<option value="${y}">พ.ศ. ${y + 543}</option>`;
+            }
+            yEl.innerHTML = yHtml;
+            const now = new Date();
+            mEl.value = String(now.getMonth() + 1).padStart(2, '0');
+            yEl.value = String(now.getFullYear());
+        }
+
+        /* ================= TAB 3: ANALYTICS ================= */
+        function renderAnalytics() {
+            const ym = `${document.getElementById('an-year').value}-${document.getElementById('an-month').value}`;
+            const mLogs = logs.filter(l => (l.date || '').startsWith(ym));
+            const mInc = incidents.filter(i => (i.date || '').startsWith(ym));
+
+            let total = 0, normal = 0, watch = 0, issue = 0;
+            const catCount = {};
+            CATEGORIES.forEach(c => catCount[c] = 0);
+            const itemCount = {};
+
+            mLogs.forEach(l => {
+                (l.results || []).forEach(r => {
+                    total++;
+                    if (r.status === 'normal') normal++;
+                    else {
+                        if (r.status === 'watch') watch++;
+                        if (r.status === 'issue') issue++;
+                        const it = items.find(x => x.id === r.itemId);
+                        if (it) {
+                            catCount[it.category] = (catCount[it.category] || 0) + 1;
+                            itemCount[it.name] = (itemCount[it.name] || 0) + 1;
+                        }
+                    }
+                });
+            });
+
+            const uptime = total > 0 ? ((normal / total) * 100).toFixed(1) : '100.0';
+            document.getElementById('analytics-kpi').innerHTML = `
+                <div class="kpi-card green"><div class="kpi-val">${uptime}%</div><div class="kpi-label">ความพร้อมใช้งาน (Uptime)</div></div>
+                <div class="kpi-card"><div class="kpi-val">${mLogs.length}</div><div class="kpi-label">จำนวนวันที่บันทึก</div></div>
+                <div class="kpi-card amber"><div class="kpi-val">${watch + issue}</div><div class="kpi-label">เฝ้าระวัง / พบปัญหา</div></div>
+                <div class="kpi-card indigo"><div class="kpi-val">${mInc.length}</div><div class="kpi-label">เหตุการณ์ไม่คาดฝัน</div></div>
+            `;
+
+            const maxCat = Math.max(1, ...Object.values(catCount));
+            document.getElementById('analytics-bars').innerHTML = CATEGORIES.map(cat => {
+                const val = catCount[cat] || 0;
+                const pct = Math.round((val / maxCat) * 100);
+                return `<div class="bar-row">
+                    <div style="font-weight:600; color:var(--navy-dark);">${escapeHtml(cat)}</div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+                    <div style="text-align:right; font-weight:700;">${val}</div>
+                </div>`;
+            }).join('');
+
+            const top5 = Object.entries(itemCount).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            const tWrap = document.getElementById('analytics-top5');
+            if (top5.length === 0) {
+                tWrap.innerHTML = `<div style="padding:20px; text-align:center; color:var(--text-muted);">ไม่มีรายการปัญหาในเดือนนี้</div>`;
+            } else {
+                tWrap.innerHTML = `<table><thead><tr><th>อันดับ</th><th>ชื่ออุปกรณ์</th><th style="text-align:center;">จำนวนครั้ง</th></tr></thead><tbody>` +
+                    top5.map(([name, cnt], idx) => `<tr><td style="text-align:center;">${idx + 1}</td><td>${escapeHtml(name)}</td><td style="text-align:center; font-weight:700; color:var(--red-600);">${cnt}</td></tr>`).join('') +
+                    `</tbody></table>`;
+            }
+        }
+
+        /* ================= TAB 4: MONTHLY REPORT & PDF ================= */
+        function shiftMonth(delta) {
+            const yEl = document.getElementById('mr-year');
+            const mEl = document.getElementById('mr-month');
+            const d = new Date(parseInt(yEl.value, 10), parseInt(mEl.value, 10) - 1 + delta, 1);
+            yEl.value = String(d.getFullYear());
+            mEl.value = String(d.getMonth() + 1).padStart(2, '0');
+            renderMonthlyReport();
+        }
+
+        function renderMonthlyReport() {
+            const y = parseInt(document.getElementById('mr-year').value, 10);
+            const m = parseInt(document.getElementById('mr-month').value, 10);
+            const ym = `${y}-${String(m).padStart(2, '0')}`;
+            const daysInMonth = new Date(y, m, 0).getDate();
+
+            document.getElementById('mr-subtitle').textContent = `ประจำเดือน ${formatThaiMonthYear(ym)}`;
+
+            const mLogs = logs.filter(l => (l.date || '').startsWith(ym));
+            const mInc = incidents.filter(i => (i.date || '').startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
+
+            let normal = 0, watch = 0, issue = 0;
+            mLogs.forEach(l => (l.results || []).forEach(r => {
+                if (r.status === 'normal') normal++;
+                else if (r.status === 'watch') watch++;
+                else if (r.status === 'issue') issue++;
+            }));
+
+            document.getElementById('mr-kpis').innerHTML = `
+                <div class="kpi-card"><div class="kpi-val">${mLogs.length}</div><div class="kpi-label">จำนวนวันที่ตรวจสอบ</div></div>
+                <div class="kpi-card green"><div class="kpi-val">${normal}</div><div class="kpi-label">ปกติ (รายการ-วัน)</div></div>
+                <div class="kpi-card amber"><div class="kpi-val">${watch} / ${issue}</div><div class="kpi-label">เฝ้าระวัง / พบปัญหา</div></div>
+                <div class="kpi-card indigo"><div class="kpi-val">${mInc.length}</div><div class="kpi-label">เหตุการณ์ไม่คาดฝัน</div></div>
+            `;
+
+            // Matrix table
+            let headerDays = '';
+            const dayInfoMap = {};
+            const monthHolidayNotes = [];
+            for (let d = 1; d <= daysInMonth; d++) {
+                const ds = `${ym}-${String(d).padStart(2, '0')}`;
+                const info = getDayHolidayInfo(ds);
+                dayInfoMap[d] = info;
+                const cls = info.isHoliday ? 'col-holiday' : (info.isWeekend ? 'col-weekend' : '');
+                const titleAttr = info.label ? ` title="${escapeHtml(info.label)}"` : '';
+                headerDays += `<th class="${cls}"${titleAttr}>${d}</th>`;
+                if (info.isHoliday) {
+                    monthHolidayNotes.push(`${d} ${THAI_MONTHS[m - 1]}: ${info.label}`);
+                }
+            }
+
+            const byDay = {};
+            mLogs.forEach(l => {
+                const dd = parseInt(l.date.slice(8, 10), 10);
+                byDay[dd] = l;
+            });
+
+            let rowsHtml = '';
+            CATEGORIES.forEach(cat => {
+                const catItems = items.filter(it => it.category === cat);
+                if (!catItems.length) return;
+                rowsHtml += `<tr class="matrix-cat-row"><td colspan="${daysInMonth + 1}">${escapeHtml(cat)}</td></tr>`;
+                catItems.forEach(it => {
+                    rowsHtml += `<tr><td class="sticky-col">${escapeHtml(it.name)}</td>`;
+                    for (let d = 1; d <= daysInMonth; d++) {
+                        const info = dayInfoMap[d];
+                        const bgCls = info.isHoliday ? 'col-holiday' : (info.isWeekend ? 'col-weekend' : '');
+                        const titleAttr = info.label ? ` title="${escapeHtml(info.label)}"` : '';
+                        const log = byDay[d];
+                        const r = log ? (log.results || []).find(x => x.itemId === it.id) : null;
+                        if (!r) rowsHtml += `<td class="${bgCls}"${titleAttr} style="color:#94a3b8;">-</td>`;
+                        else if (r.status === 'normal') rowsHtml += `<td class="${bgCls}"${titleAttr} style="color:#047857; font-weight:700;">✓</td>`;
+                        else if (r.status === 'watch') rowsHtml += `<td${titleAttr} style="background:#fef3c7; color:#b45309; font-weight:700;">!</td>`;
+                        else rowsHtml += `<td${titleAttr} style="background:#fee2e2; color:#b91c1c; font-weight:700;">✗</td>`;
+                    }
+                    rowsHtml += `</tr>`;
+                });
+            });
+
+            document.getElementById('mr-matrix-wrap').innerHTML = `
+                <table class="matrix-table">
+                    <thead><tr><th class="sticky-col">รายการตรวจสอบ</th>${headerDays}</tr></thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            `;
+
+            const hListEl = document.getElementById('mr-holiday-list');
+            if (hListEl) {
+                hListEl.textContent = monthHolidayNotes.length > 0
+                    ? `วันหยุดราชการในเดือนนี้: ${monthHolidayNotes.join(' | ')}`
+                    : '';
+            }
+
+            // Monthly issues table
+            const mIssues = [];
+            mLogs.forEach(l => (l.results || []).forEach(r => {
+                if (r.status === 'watch' || r.status === 'issue') {
+                    const it = items.find(x => x.id === r.itemId);
+                    mIssues.push({
+                        date: l.date,
+                        item: it ? it.name : '-',
+                        status: r.status === 'issue' ? 'พบปัญหา' : 'เฝ้าระวัง',
+                        note: r.note || '-',
+                        fix: r.fix || '-',
+                        follow: r.followUpStatus === 'resolved' ? 'แก้ไขเรียบร้อยแล้ว' : 'รอดำเนินการ'
+                    });
+                }
+            }));
+            mIssues.sort((a, b) => a.date.localeCompare(b.date));
+
+            document.getElementById('mr-issues-wrap').innerHTML = mIssues.length === 0
+                ? `<div style="padding:10px; text-align:center; color:#64748b; border:1px solid #cbd5e1;">ไม่มีรายการเฝ้าระวังหรือพบปัญหาในเดือนนี้</div>`
+                : `<table><thead><tr><th>วันที่</th><th>รายการ</th><th>ระดับ</th><th>รายละเอียด</th><th>การแก้ไข</th><th>สถานะ</th></tr></thead><tbody>` +
+                  mIssues.map(x => `<tr><td>${formatThaiDate(x.date)}</td><td>${escapeHtml(x.item)}</td><td>${x.status}</td><td>${escapeHtml(x.note)}</td><td>${escapeHtml(x.fix)}</td><td>${x.follow}</td></tr>`).join('') +
+                  `</tbody></table>`;
+
+            // Monthly incidents table
+            document.getElementById('mr-incidents-wrap').innerHTML = mInc.length === 0
+                ? `<div style="padding:10px; text-align:center; color:#64748b; border:1px solid #cbd5e1;">ไม่มีเหตุการณ์ไม่คาดฝันในเดือนนี้</div>`
+                : `<table><thead><tr><th>วันที่</th><th>ประเภทเหตุการณ์</th><th>ช่วงเวลา</th><th>ผลกระทบ</th><th>การแก้ไข/ประสานงาน</th><th>สถานะ</th></tr></thead><tbody>` +
+                  mInc.map(x => `<tr><td>${formatThaiDate(x.date)}</td><td>${escapeHtml(x.type)}</td><td>${escapeHtml(x.time || '-')}</td><td>${escapeHtml(x.impact || '-')}</td><td>${escapeHtml(x.action || '-')}</td><td>${x.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ'}</td></tr>`).join('') +
+                  `</tbody></table>`;
+
+            // Signature names for manual signing after printing
+            const latestLog = mLogs.sort((a, b) => b.date.localeCompare(a.date))[0];
+            document.getElementById('mr-name-inspector').textContent = latestLog ? `(${latestLog.inspector})` : '(....................................................)';
+            document.getElementById('mr-name-head').textContent = headOfficer.name ? `(${headOfficer.name})` : '(....................................................)';
+            document.getElementById('mr-pos-head').textContent = headOfficer.position || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+        }
+
+        async function downloadMonthlyPDF() {
+            const ym = `${document.getElementById('mr-year').value}-${document.getElementById('mr-month').value}`;
+            showLoading('กำลังสร้างไฟล์ PDF ขนาด A4 แนวนอน...');
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+                const el = document.getElementById('pdfReportCapture');
+                const canvas = await html2canvas(el, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    windowWidth: 1200
+                });
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                const pageW = pdf.internal.pageSize.getWidth();
+                const pageH = pdf.internal.pageSize.getHeight();
+                const margin = 8;
+                const maxW = pageW - margin * 2;
+                const maxH = pageH - margin * 2;
+                let renderW = maxW;
+                let renderH = (canvas.height * renderW) / canvas.width;
+                if (renderH > maxH) {
+                    renderH = maxH;
+                    renderW = (canvas.width * renderH) / canvas.height;
+                }
+                const x = (pageW - renderW) / 2;
+                pdf.addImage(imgData, 'JPEG', x, margin, renderW, renderH);
+                pdf.save(`Daily_IT_Log_Buayai_${ym}.pdf`);
+                showToast('ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว', 'success');
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการสร้าง PDF กรุณาใช้ปุ่ม "พิมพ์ผ่านเบราว์เซอร์"', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        /* ================= TAB 5: HISTORY & CSV ================= */
+        function renderHistory() {
+            const ym = `${document.getElementById('hi-year').value}-${document.getElementById('hi-month').value}`;
+            const f = document.getElementById('hi-filter').value;
+            const q = document.getElementById('hi-search').value.trim().toLowerCase();
+
+            const list = logs.filter(l => {
+                if (!(l.date || '').startsWith(ym)) return false;
+                if (q && !(l.date || '').includes(q) && !formatThaiDate(l.date).includes(q) && !(l.inspector || '').toLowerCase().includes(q)) return false;
+                const hasProb = (l.results || []).some(r => r.status === 'watch' || r.status === 'issue');
+                const hasInc = incidents.some(x => x.date === l.date);
+                if (f === 'problem' && !hasProb) return false;
+                if (f === 'incident' && !hasInc) return false;
+                if (f === 'backdated' && !l.isBackdated) return false;
+                return true;
+            }).sort((a, b) => b.date.localeCompare(a.date));
+
+            const wrap = document.getElementById('history-table-wrap');
+            if (list.length === 0) {
+                wrap.innerHTML = `<div style="padding:24px; text-align:center; color:var(--text-muted);">ไม่พบประวัติการตรวจสอบในเดือนที่เลือก</div>`;
+                return;
+            }
+
+            wrap.innerHTML = `<table><thead><tr><th>วันที่</th><th>ผู้ตรวจสอบ</th><th style="text-align:center;">ปกติ</th><th style="text-align:center;">เฝ้าระวัง</th><th style="text-align:center;">พบปัญหา</th><th style="text-align:center;">เหตุการณ์พิเศษ</th><th style="text-align:center;">จัดการ</th></tr></thead><tbody>` +
+                list.map(l => {
+                    const n = (l.results || []).filter(r => r.status === 'normal').length;
+                    const w = (l.results || []).filter(r => r.status === 'watch').length;
+                    const i = (l.results || []).filter(r => r.status === 'issue').length;
+                    const incCnt = incidents.filter(x => x.date === l.date).length;
+                    const hInfo = getDayHolidayInfo(l.date);
+                    return `<tr>
+                        <td>
+                            <strong>${formatThaiDate(l.date)}</strong>
+                            ${l.isBackdated ? ` <span class="pill pill-backdate">บันทึกย้อนหลัง</span>` : ''}
+                            ${hInfo.isHoliday ? ` <span class="pill pill-holiday" title="${escapeHtml(hInfo.label)}">${escapeHtml(hInfo.label)}</span>` : (hInfo.isWeekend ? ` <span class="pill pill-weekend">${escapeHtml(hInfo.label)}</span>` : '')}
+                        </td>
+                        <td>${escapeHtml(l.inspector)}</td>
+                        <td style="text-align:center; color:var(--green-700); font-weight:700;">${n}</td>
+                        <td style="text-align:center; color:var(--amber-700); font-weight:700;">${w}</td>
+                        <td style="text-align:center; color:var(--red-700); font-weight:700;">${i}</td>
+                        <td style="text-align:center;">${incCnt > 0 ? `<span class="pill pill-special">${incCnt} เหตุการณ์</span>` : '-'}</td>
+                        <td style="text-align:center;">
+                            <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-light btn-sm" onclick="openDetailModal('${l.id}')">ดูรายงาน</button>
+                                <button type="button" class="btn btn-navy btn-sm" onclick="editDateLog('${l.date}')">แก้ไขข้อมูลวันนี้</button>
+                            </div>
+                        </td>
+                    </tr>`;
+                }).join('') + `</tbody></table>`;
+        }
+
+        function editDateLog(dateStr) {
+            document.getElementById('check-date').value = dateStr;
+            switchTab('form');
+            onDateChange();
+        }
+
+        function openDetailModal(logId) {
+            const log = logs.find(l => l.id === logId);
+            if (!log) return;
+            openDetailModal._activeDate = log.date;
+            document.getElementById('detail-modal-title').textContent = `รายงานผลการตรวจสอบประจำวัน — ${formatThaiDate(log.date)}`;
+            const dayInc = incidents.filter(x => x.date === log.date);
+            const n = (log.results || []).filter(r => r.status === 'normal').length;
+            const w = (log.results || []).filter(r => r.status === 'watch').length;
+            const iss = (log.results || []).filter(r => r.status === 'issue').length;
+            const hInfo = getDayHolidayInfo(log.date);
+
+            let html = `
+                <div class="daily-report-banner">
+                    <div>
+                        <h4>Daily IT Monitoring Report</h4>
+                        <p>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • วันที่ ${formatThaiDate(log.date)}</p>
+                    </div>
+                    <div style="text-align:right; font-size:0.8rem;">
+                        <div><strong>ผู้ตรวจสอบ:</strong> ${escapeHtml(log.inspector)}</div>
+                        <div style="color:#dbeafe;">บันทึกเมื่อ: ${escapeHtml(log.savedAt || '-')}</div>
+                        ${hInfo.label ? `<span class="pill ${hInfo.isHoliday ? 'pill-holiday' : 'pill-weekend'}" style="margin-top:4px;">${escapeHtml(hInfo.label)}</span>` : ''}
+                    </div>
+                </div>
+
+                <div class="daily-report-kpis">
+                    <div class="dr-kpi normal"><div class="dr-kpi-val" style="color:var(--green-700);">${n}</div><div class="dr-kpi-label">ปกติ</div></div>
+                    <div class="dr-kpi watch"><div class="dr-kpi-val" style="color:var(--amber-700);">${w}</div><div class="dr-kpi-label">เฝ้าระวัง</div></div>
+                    <div class="dr-kpi issue"><div class="dr-kpi-val" style="color:var(--red-700);">${iss}</div><div class="dr-kpi-label">พบปัญหา</div></div>
+                    <div class="dr-kpi special"><div class="dr-kpi-val" style="color:#4338ca;">${dayInc.length}</div><div class="dr-kpi-label">เหตุการณ์พิเศษ</div></div>
+                </div>
+
+                <div style="font-weight:700; font-size:0.9rem; color:var(--navy-dark); margin:10px 0 6px;">รายการตรวจเช็กระบบและอุปกรณ์</div>
+                <div class="table-wrap">
+                    <table><thead><tr><th>รายการตรวจสอบ</th><th style="width:105px; text-align:center;">สถานะ</th><th>รายละเอียดปัญหา / การแก้ไข</th></tr></thead><tbody>`;
+
+            CATEGORIES.forEach(cat => {
+                const catItems = items.filter(it => it.category === cat);
+                const catRows = (log.results || []).filter(r => catItems.some(it => it.id === r.itemId));
+                if (catRows.length === 0) return;
+                html += `<tr class="matrix-cat-row"><td colspan="3">${escapeHtml(cat)}</td></tr>`;
+                catRows.forEach(r => {
+                    const it = items.find(x => x.id === r.itemId);
+                    const stText = r.status === 'normal' ? 'ปกติ' : r.status === 'watch' ? 'เฝ้าระวัง' : 'พบปัญหา';
+                    html += `<tr>
+                        <td style="font-weight:600; color:var(--navy-dark);">${escapeHtml(it ? it.name : r.itemId)}</td>
+                        <td style="text-align:center;"><span class="pill ${r.status === 'normal' ? 'pill-normal' : r.status === 'watch' ? 'pill-watch' : 'pill-issue'}">${stText}</span></td>
+                        <td>
+                            ${r.note ? `<div><strong>ปัญหา:</strong> ${escapeHtml(r.note)}</div>` : ''}
+                            ${r.fix ? `<div><strong>การแก้ไข:</strong> ${escapeHtml(r.fix)}</div>` : ''}
+                            ${(r.status === 'watch' || r.status === 'issue') ? `<div style="margin-top:4px;"><span class="pill ${r.followUpStatus === 'resolved' ? 'pill-resolved' : 'pill-pending'}">${r.followUpStatus === 'resolved' ? 'แก้ไขเรียบร้อยแล้ว' : 'รอดำเนินการ'}</span></div>` : ''}
+                            ${r.photo ? `<img src="${r.photo}" class="photo-thumb" style="margin-top:6px;" onclick="openImgModal('${r.photo}','${escapeHtml(r.driveUrl || '')}')">` : (!r.note && !r.fix ? '<span style="color:#94a3b8;">-</span>' : '')}
+                        </td>
+                    </tr>`;
+                });
+            });
+            html += `</tbody></table></div>`;
+
+            if (dayInc.length > 0) {
+                html += `<div style="font-weight:700; font-size:0.9rem; color:var(--navy-dark); margin:16px 0 6px;">เหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำวัน</div>`;
+                dayInc.forEach(inc => {
+                    html += `<div class="check-item" style="border-left:4px solid #4f46e5;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px;">
+                            <div><strong>${escapeHtml(inc.type)}</strong> ${inc.time ? `<span style="font-size:0.8rem; color:var(--text-muted);">(${escapeHtml(inc.time)})</span>` : ''}</div>
+                            <span class="pill ${inc.status === 'resolved' ? 'pill-resolved' : 'pill-pending'}">${inc.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ'}</span>
+                        </div>
+                        <div style="margin-top:5px; font-size:0.85rem;"><strong>ผลกระทบ:</strong> ${escapeHtml(inc.impact || '-')}</div>
+                        <div style="font-size:0.85rem;"><strong>การแก้ไข/ประสานงาน:</strong> ${escapeHtml(inc.action || '-')}</div>
+                    </div>`;
+                });
+            }
+            document.getElementById('detail-modal-body').innerHTML = html;
+            document.getElementById('detail-modal').classList.remove('hidden');
+        }
+
+        function openLineFromDetail() {
+            const date = openDetailModal._activeDate;
+            closeModal('detail-modal');
+            if (date) openLineModalForDate(date);
+            else openLineModal();
+        }
+
+        function exportCSV() {
+            const ym = `${document.getElementById('hi-year').value}-${document.getElementById('hi-month').value}`;
+            const rows = [['วันที่', 'ประเภท', 'รายการ/เหตุการณ์', 'สถานะ', 'รายละเอียด/ผลกระทบ', 'การแจ้ง/แก้ไข', 'สถานะติดตาม', 'ผู้ตรวจสอบ']];
+            const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+
+            logs.filter(l => (l.date || '').startsWith(ym)).forEach(l => {
+                (l.results || []).forEach(r => {
+                    const it = items.find(x => x.id === r.itemId);
+                    rows.push([
+                        formatThaiDate(l.date), 'เช็คลิสต์', it ? it.name : r.itemId,
+                        r.status === 'normal' ? 'ปกติ' : r.status === 'watch' ? 'เฝ้าระวัง' : 'พบปัญหา',
+                        r.note || '', r.fix || '',
+                        r.followUpStatus === 'resolved' ? 'แก้ไขเรียบร้อยแล้ว' : 'รอดำเนินการ',
+                        l.inspector
+                    ]);
+                });
+            });
+            incidents.filter(x => (x.date || '').startsWith(ym)).forEach(inc => {
+                rows.push([
+                    formatThaiDate(inc.date), 'เหตุการณ์พิเศษ', inc.type + (inc.time ? ` (${inc.time})` : ''),
+                    inc.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ',
+                    inc.impact || '', inc.action || '',
+                    inc.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ', '-'
+                ]);
+            });
+
+            const csv = '\uFEFF' + rows.map(r => r.map(esc).join(',')).join('\r\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Daily_IT_Log_Buayai_${ym}.csv`;
+            a.click();
+            showToast('ส่งออกไฟล์ CSV เรียบร้อยแล้ว', 'success');
+        }
+
+        /* ================= TAB 6: SETTINGS, SIGNATURES, DRIVE, JSON ================= */
+        function renderSettingsLists() {
+            const catSel = document.getElementById('new-item-cat');
+            catSel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+
+            document.getElementById('manage-items-list').innerHTML = items.map(it => {
+                if (editingItemId === it.id) {
+                    return `<div style="padding:10px; border:1px solid var(--navy-light); background:#f0f7ff; border-radius:8px; margin-bottom:6px;">
+                        <select id="edit-item-cat-${it.id}" style="margin-bottom:6px;">
+                            ${CATEGORIES.map(c => `<option value="${escapeHtml(c)}" ${it.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                        </select>
+                        <input type="text" id="edit-item-name-${it.id}" value="${escapeHtml(it.name)}" style="margin-bottom:8px;">
+                        <div style="display:flex; gap:6px; justify-content:flex-end;">
+                            <button type="button" class="btn btn-light btn-sm" onclick="cancelEditItem()">ยกเลิก</button>
+                            <button type="button" class="btn btn-green btn-sm" onclick="saveEditItem('${it.id}')">บันทึก</button>
+                        </div>
+                    </div>`;
+                }
+                return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 8px; border-bottom:1px solid #e2e8f0; font-size:0.84rem;">
+                    <div style="min-width:0; flex:1; word-break:break-word;"><strong>${escapeHtml(it.name)}</strong><div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(it.category)}</div></div>
+                    <div style="display:flex; gap:4px; flex-shrink:0;">
+                        <button type="button" class="btn btn-amber btn-sm" onclick="startEditItem('${it.id}')">แก้ไข</button>
+                        <button type="button" class="btn btn-red btn-sm" onclick="deleteChecklistItem('${it.id}')">ลบ</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('manage-inspectors-list').innerHTML = inspectors.map((ins, idx) => {
+                if (editingInspectorIdx === idx) {
+                    return `<div style="padding:10px; border:1px solid var(--navy-light); background:#f0f7ff; border-radius:8px; margin-bottom:6px;">
+                        <input type="text" id="edit-ins-name-${idx}" value="${escapeHtml(ins.name)}" placeholder="ชื่อ-สกุล" style="margin-bottom:6px;">
+                        <input type="text" id="edit-ins-pos-${idx}" value="${escapeHtml(ins.position || '')}" placeholder="ตำแหน่ง" style="margin-bottom:8px;">
+                        <div style="display:flex; gap:6px; justify-content:flex-end;">
+                            <button type="button" class="btn btn-light btn-sm" onclick="cancelEditInspector()">ยกเลิก</button>
+                            <button type="button" class="btn btn-green btn-sm" onclick="saveEditInspector(${idx})">บันทึก</button>
+                        </div>
+                    </div>`;
+                }
+                return `<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:7px 8px; border-bottom:1px solid #e2e8f0; font-size:0.86rem;">
+                    <div style="min-width:0; flex:1; word-break:break-word;"><strong>${escapeHtml(ins.name)}</strong>${ins.position ? `<div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(ins.position)}</div>` : ''}</div>
+                    <div style="display:flex; gap:4px; flex-shrink:0;">
+                        <button type="button" class="btn btn-amber btn-sm" onclick="startEditInspector(${idx})">แก้ไข</button>
+                        <button type="button" class="btn btn-red btn-sm" onclick="deleteInspector(${idx})">ลบ</button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('head-name-input').value = headOfficer.name || '';
+            document.getElementById('head-position-input').value = headOfficer.position || '';
+
+            const hList = document.getElementById('manage-holidays-list');
+            if (hList) {
+                const entries = Object.entries(customHolidays).sort((a, b) => a[0].localeCompare(b[0]));
+                if (entries.length === 0) {
+                    hList.innerHTML = `<div style="font-size:0.82rem; color:var(--text-muted); padding:6px 0;">ยังไม่มีวันหยุดราชการพิเศษที่เพิ่มเอง</div>`;
+                } else {
+                    hList.innerHTML = entries.map(([d, name]) => `
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 8px; border-bottom:1px solid #e2e8f0; font-size:0.84rem;">
+                            <div><strong>${formatThaiDate(d)}</strong> — ${escapeHtml(name)}</div>
+                            <button type="button" class="btn btn-red btn-sm" onclick="deleteCustomHoliday('${d}')">ลบ</button>
+                        </div>
+                    `).join('');
+                }
+            }
+            const gdUrlEl = document.getElementById('gd-url');
+            const gdFolderEl = document.getElementById('gd-folder');
+            if (gdUrlEl) gdUrlEl.value = gdrive.url || '';
+            if (gdFolderEl) gdFolderEl.value = gdrive.folderId || '';
+            updateDriveBadge();
+            const gsUrlEl = document.getElementById('gsheet-url');
+            if (gsUrlEl) gsUrlEl.value = gsheetUrl || '';
+            updateSheetBadge();
+        }
+
+        function addCustomHoliday() {
+            const d = document.getElementById('new-holiday-date').value;
+            const name = document.getElementById('new-holiday-name').value.trim();
+            if (!d || !name) return showToast('กรุณาเลือกวันที่และระบุชื่อวันหยุด', 'error');
+            customHolidays[d] = name;
+            writeStorage(STORAGE_KEYS.customHolidays, customHolidays);
+            document.getElementById('new-holiday-date').value = '';
+            document.getElementById('new-holiday-name').value = '';
+            renderSettingsLists();
+            onDateChange();
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            showToast('เพิ่มวันหยุดราชการเรียบร้อยแล้ว', 'success');
+        }
+
+        function deleteCustomHoliday(dateStr) {
+            delete customHolidays[dateStr];
+            writeStorage(STORAGE_KEYS.customHolidays, customHolidays);
+            renderSettingsLists();
+            onDateChange();
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            showToast('ลบวันหยุดราชการแล้ว');
+        }
+
+        function startEditItem(id) {
+            editingItemId = id;
+            renderSettingsLists();
+        }
+
+        function cancelEditItem() {
+            editingItemId = null;
+            renderSettingsLists();
+        }
+
+        function saveEditItem(id) {
+            const newName = document.getElementById('edit-item-name-' + id).value.trim();
+            const newCat = document.getElementById('edit-item-cat-' + id).value;
+            if (!newName) return showToast('กรุณากรอกชื่อรายการอุปกรณ์', 'error');
+            const idx = items.findIndex(it => it.id === id);
+            if (idx !== -1) {
+                items[idx] = { ...items[idx], name: newName, category: newCat };
+                writeStorage(STORAGE_KEYS.items, items);
+            }
+            editingItemId = null;
+            renderSettingsLists();
+            renderChecklist();
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
+            showToast('บันทึกการแก้ไขรายการอุปกรณ์เรียบร้อยแล้ว', 'success');
+        }
+
+        function addChecklistItem() {
+            const cat = document.getElementById('new-item-cat').value;
+            const name = document.getElementById('new-item-name').value.trim();
+            if (!name) return showToast('กรุณากรอกชื่อรายการอุปกรณ์', 'error');
+            items.push({ id: 'it-' + Date.now(), category: cat, name });
+            writeStorage(STORAGE_KEYS.items, items);
+            document.getElementById('new-item-name').value = '';
+            renderSettingsLists();
+            renderChecklist();
+            showToast('เพิ่มรายการอุปกรณ์แล้ว', 'success');
+        }
+
+        function deleteChecklistItem(id) {
+            items = items.filter(it => it.id !== id);
+            writeStorage(STORAGE_KEYS.items, items);
+            renderSettingsLists();
+            renderChecklist();
+            showToast('ลบรายการอุปกรณ์แล้ว');
+        }
+
+        function resetToDefaultItems() {
+            items = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+            writeStorage(STORAGE_KEYS.items, items);
+            onDateChange();
+            renderSettingsLists();
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+            showToast('รีเซ็ตเป็นรายการมาตรฐานสาขาบัวใหญ่ (4 หมวดหมู่ 12 รายการ) เรียบร้อยแล้วโดยไม่กระทบประวัติย้อนหลัง', 'success');
+        }
+
+        function addInspector() {
+            const name = document.getElementById('new-inspector-name').value.trim();
+            const position = document.getElementById('new-inspector-position').value.trim();
+            if (!name) return showToast('กรุณากรอกชื่อเจ้าหน้าที่', 'error');
+            inspectors.push({ name, position });
+            writeStorage(STORAGE_KEYS.inspectors, inspectors);
+            document.getElementById('new-inspector-name').value = '';
+            document.getElementById('new-inspector-position').value = '';
+            renderInspectorDropdown();
+            renderSettingsLists();
+            showToast('เพิ่มรายชื่อเจ้าหน้าที่แล้ว', 'success');
+        }
+
+        function startEditInspector(idx) {
+            editingInspectorIdx = idx;
+            renderSettingsLists();
+        }
+
+        function cancelEditInspector() {
+            editingInspectorIdx = null;
+            renderSettingsLists();
+        }
+
+        function saveEditInspector(idx) {
+            const newName = document.getElementById('edit-ins-name-' + idx).value.trim();
+            const newPos = document.getElementById('edit-ins-pos-' + idx).value.trim();
+            if (!newName) return showToast('กรุณากรอกชื่อเจ้าหน้าที่', 'error');
+            inspectors[idx] = { name: newName, position: newPos };
+            writeStorage(STORAGE_KEYS.inspectors, inspectors);
+            editingInspectorIdx = null;
+            renderInspectorDropdown();
+            renderSettingsLists();
+            showToast('แก้ไขข้อมูลเจ้าหน้าที่เรียบร้อยแล้ว', 'success');
+        }
+
+        function saveHeadOfficer() {
+            headOfficer = {
+                name: document.getElementById('head-name-input').value.trim(),
+                position: document.getElementById('head-position-input').value.trim() || 'สรรพากรอำเภอ'
+            };
+            writeStorage(STORAGE_KEYS.headOfficer, headOfficer);
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            showToast('บันทึกข้อมูลสรรพากรอำเภอเรียบร้อยแล้ว', 'success');
+        }
+
+        function deleteInspector(idx) {
+            inspectors.splice(idx, 1);
+            writeStorage(STORAGE_KEYS.inspectors, inspectors);
+            renderInspectorDropdown();
+            renderSettingsLists();
+            showToast('ลบรายชื่อเจ้าหน้าที่แล้ว');
+        }
+
+        function openClearDataModal() {
+            document.getElementById('clear-data-modal').classList.remove('hidden');
+        }
+
+        function confirmClearAllLogs() {
+            logs = [];
+            incidents = [];
+            writeStorage(STORAGE_KEYS.logs, logs);
+            writeStorage(STORAGE_KEYS.incidents, incidents);
+            resetCurrentChecks();
+            onDateChange();
+            updateClockAndReminder();
+            if (!document.getElementById('tab-issues').classList.contains('hidden')) renderIssues();
+            if (!document.getElementById('tab-analytics').classList.contains('hidden')) renderAnalytics();
+            if (!document.getElementById('tab-monthly').classList.contains('hidden')) renderMonthlyReport();
+            if (!document.getElementById('tab-history').classList.contains('hidden')) renderHistory();
+            closeModal('clear-data-modal');
+            showToast('ล้างข้อมูลการบันทึกทั้งหมดเรียบร้อยแล้ว พร้อมใช้งานจริง', 'success');
+        }
+
+        /* Google Drive */
+        function updateDriveBadge() {
+            const b = document.getElementById('gdrive-badge');
+            if (!b) return;
+            if (gdrive.url) {
+                b.className = 'pill pill-resolved';
+                b.textContent = 'ตั้งค่า URL แล้ว';
+            } else {
+                b.className = 'pill pill-header';
+                b.textContent = 'ยังไม่ได้ตั้งค่า';
+            }
+        }
+
+        function saveDriveSettings() {
+            gdrive.url = document.getElementById('gd-url').value.trim();
+            gdrive.folderId = document.getElementById('gd-folder').value.trim();
+            writeStorage(STORAGE_KEYS.gdrive, gdrive);
+            updateDriveBadge();
+            showToast('บันทึกการตั้งค่า Google Drive แล้ว', 'success');
+        }
+
+        async function testDriveConnection() {
+            const url = document.getElementById('gd-url').value.trim();
+            if (!url) return showToast('กรุณากรอก Web App URL ก่อน', 'error');
+            showLoading('กำลังทดสอบการเชื่อมต่อ Google Drive...');
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'ping' })
+                });
+                const data = await res.json();
+                if (data.ok) showToast('เชื่อมต่อ Google Drive สำเร็จ', 'success');
+                else showToast('การเชื่อมต่อไม่สำเร็จ: ' + (data.error || ''), 'error');
+            } catch (err) {
+                showToast('ไม่สามารถติดต่อ URL ได้ กรุณาตรวจสอบสิทธิ์ Web App', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function uploadItemPhotoToDrive(itemId) {
+            const c = currentChecks[itemId];
+            if (!c || !c.photo) return;
+            if (!gdrive.url) return showToast('กรุณาตั้งค่า Google Drive URL ในหน้าตั้งค่าก่อน', 'error');
+            showLoading('กำลังอัปโหลดรูปภาพขึ้น Google Drive...');
+            try {
+                const date = document.getElementById('check-date').value || getTodayStr();
+                const res = await fetch(gdrive.url, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        base64: c.photo,
+                        mimeType: 'image/jpeg',
+                        folderId: gdrive.folderId,
+                        filename: `ITLog_${date}_${itemId}.jpg`
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    c.driveUrl = data.viewUrl || data.url;
+                    renderChecklist();
+                    showToast('อัปโหลดรูปขึ้น Google Drive สำเร็จ', 'success');
+                } else {
+                    showToast('อัปโหลดไม่สำเร็จ: ' + (data.error || ''), 'error');
+                }
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการอัปโหลดขึ้น Google Drive', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function openAppsScriptModal() {
+            const area = document.getElementById('gs-code-area');
+            const modal = document.getElementById('gs-modal');
+            if (!area || !modal) {
+                showToast('ยังไม่พบหน้าต่างแสดงโค้ด Google Apps Script', 'error');
+                return;
+            }
+            area.value = APPS_SCRIPT_CODE;
+            modal.classList.remove('hidden');
+        }
+
+        function copyAppsScript() {
+            const area = document.getElementById('gs-code-area');
+            if (!area) return;
+            area.select();
+            document.execCommand('copy');
+            showToast('คัดลอกโค้ด Code.gs เรียบร้อยแล้ว', 'success');
+        }
+
+        /* ================= GOOGLE SHEETS DATABASE SYNC ================= */
+        function updateSheetBadge() {
+            const b = document.getElementById('gsheet-badge');
+            if (!b) return;
+            if (gsheetUrl) {
+                b.className = 'pill pill-resolved';
+                b.textContent = 'ตั้งค่า URL แล้ว';
+            } else {
+                b.className = 'pill pill-header';
+                b.textContent = 'ยังไม่ได้ตั้งค่า';
+            }
+        }
+
+        function saveSheetSettings() {
+            const el = document.getElementById('gsheet-url');
+            gsheetUrl = el ? el.value.trim() : '';
+            writeStorage(STORAGE_KEYS.gsheet, gsheetUrl);
+            updateSheetBadge();
+            showToast('บันทึก Google Sheets URL เรียบร้อยแล้ว', 'success');
+        }
+
+        async function testSheetConnection() {
+            const el = document.getElementById('gsheet-url');
+            const url = (el ? el.value.trim() : '') || gsheetUrl;
+            if (!url) return showToast('กรุณากรอก Google Apps Script URL ก่อน', 'error');
+            showLoading('กำลังทดสอบการเชื่อมต่อ Google Sheets...');
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'ping' })
+                });
+                const data = await res.json();
+                if (data.ok) showToast(data.message || 'เชื่อมต่อ Google Sheets สำเร็จ', 'success');
+                else showToast('การเชื่อมต่อไม่สำเร็จ: ' + (data.error || ''), 'error');
+            } catch (err) {
+                showToast('ไม่สามารถเชื่อมต่อ Google Sheets ได้ กรุณาตรวจสอบสิทธิ์ Web App (Anyone)', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function syncRecordToSheet(record) {
+            if (!gsheetUrl || !record) return;
+            try {
+                const res = await fetch(gsheetUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({ action: 'saveLog', record })
+                });
+                const data = await res.json();
+                if (data && data.ok) {
+                    showToast('ซิงก์ข้อมูลลง Google Sheets แล้ว', 'success');
+                }
+            } catch (err) {
+                showToast('บันทึกในเครื่องแล้ว แต่ไม่สามารถซิงก์ขึ้น Google Sheets ได้', 'error');
+            }
+        }
+
+        async function syncAllToGoogleSheets() {
+            if (!gsheetUrl) return showToast('กรุณากรอก Google Apps Script URL ก่อน', 'error');
+            showLoading('กำลังซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets...');
+            try {
+                const res = await fetch(gsheetUrl, {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        action: 'syncAll',
+                        logs,
+                        incidents,
+                        config: { items, inspectors, headOfficer, customHolidays }
+                    })
+                });
+                const data = await res.json();
+                if (data.ok) {
+                    showToast(`ซิงก์ข้อมูลขึ้น Google Sheets สำเร็จ (${data.countLogs ?? logs.length} วัน)`, 'success');
+                } else {
+                    showToast('ซิงก์ข้อมูลไม่สำเร็จ: ' + (data.error || ''), 'error');
+                }
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการซิงก์ข้อมูลขึ้น Google Sheets', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function pullFromGoogleSheets() {
+            if (!gsheetUrl) return showToast('กรุณากรอก Google Apps Script URL ก่อน', 'error');
+            showLoading('กำลังดึงข้อมูลล่าสุดจาก Google Sheets...');
+            try {
+                const res = await fetch(gsheetUrl);
+                const data = await res.json();
+                if (!data.ok) {
+                    showToast('ดึงข้อมูลไม่สำเร็จ: ' + (data.error || ''), 'error');
+                    return;
+                }
+                if (Array.isArray(data.logs)) logs = data.logs;
+                if (Array.isArray(data.incidents)) incidents = data.incidents;
+                if (data.config && typeof data.config === 'object') {
+                    if (Array.isArray(data.config.items) && data.config.items.length > 0) items = data.config.items;
+                    if (Array.isArray(data.config.inspectors)) inspectors = normalizeInspectors(data.config.inspectors);
+                    if (data.config.headOfficer && typeof data.config.headOfficer === 'object') headOfficer = data.config.headOfficer;
+                    if (data.config.customHolidays && typeof data.config.customHolidays === 'object') customHolidays = data.config.customHolidays;
+                }
+                writeStorage(STORAGE_KEYS.logs, logs);
+                writeStorage(STORAGE_KEYS.incidents, incidents);
+                writeStorage(STORAGE_KEYS.items, items);
+                writeStorage(STORAGE_KEYS.inspectors, inspectors);
+                writeStorage(STORAGE_KEYS.headOfficer, headOfficer);
+                writeStorage(STORAGE_KEYS.customHolidays, customHolidays);
+                renderInspectorDropdown();
+                onDateChange();
+                renderSettingsLists();
+                updateClockAndReminder();
+                showToast(`ดึงข้อมูลล่าสุดสำเร็จ (${logs.length} วัน)`, 'success');
+            } catch (err) {
+                showToast('ไม่สามารถดึงข้อมูลจาก Google Sheets ได้', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        /* Backup & Restore JSON */
+        function exportJSON() {
+            const payload = { version: 3, exportedAt: new Date().toISOString(), items, inspectors, headOfficer, logs, incidents, gdrive, customHolidays };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `Daily_IT_Log_Buayai_Backup_${getTodayStr()}.json`;
+            a.click();
+            showToast('ส่งออกไฟล์สำรอง JSON เรียบร้อยแล้ว', 'success');
+        }
+
+        function importJSON(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (Array.isArray(data.items)) items = data.items;
+                    if (Array.isArray(data.inspectors)) inspectors = normalizeInspectors(data.inspectors);
+                    if (data.headOfficer && typeof data.headOfficer === 'object') {
+                        headOfficer = { name: data.headOfficer.name || '', position: data.headOfficer.position || 'สรรพากรอำเภอ' };
+                    }
+                    if (Array.isArray(data.logs)) logs = data.logs;
+                    if (Array.isArray(data.incidents)) incidents = data.incidents;
+                    if (data.gdrive) gdrive = data.gdrive;
+                    if (data.customHolidays && typeof data.customHolidays === 'object') customHolidays = data.customHolidays;
+                    writeStorage(STORAGE_KEYS.items, items);
+                    writeStorage(STORAGE_KEYS.inspectors, inspectors);
+                    writeStorage(STORAGE_KEYS.headOfficer, headOfficer);
+                    writeStorage(STORAGE_KEYS.logs, logs);
+                    writeStorage(STORAGE_KEYS.incidents, incidents);
+                    writeStorage(STORAGE_KEYS.gdrive, gdrive);
+                    writeStorage(STORAGE_KEYS.customHolidays, customHolidays);
+                    renderInspectorDropdown();
+                    onDateChange();
+                    renderSettingsLists();
+                    updateClockAndReminder();
+                    showToast('นำเข้าข้อมูลสำรองเรียบร้อยแล้ว', 'success');
+                } catch (err) {
+                    showToast('ไฟล์ JSON ไม่ถูกต้อง', 'error');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* ================= LINE SUMMARY & IMAGE MODAL ================= */
+        function buildLineReportText(date, inspector, resultsMap) {
+            let n = 0, w = 0, i = 0;
+            const probLines = [];
+            items.forEach(it => {
+                const c = resultsMap[it.id] || {};
+                if (c.status === 'normal') n++;
+                else if (c.status === 'watch') {
+                    w++;
+                    probLines.push(`• [เฝ้าระวัง] ${it.name}: ${c.note || '-'} (${c.followUpStatus === 'resolved' ? 'แก้ไขแล้ว' : 'รอดำเนินการ'})${c.driveUrl ? '\n  รูป: ' + c.driveUrl : ''}`);
+                } else if (c.status === 'issue') {
+                    i++;
+                    probLines.push(`• [พบปัญหา] ${it.name}: ${c.note || '-'} (${c.followUpStatus === 'resolved' ? 'แก้ไขแล้ว' : 'รอดำเนินการ'})${c.driveUrl ? '\n  รูป: ' + c.driveUrl : ''}`);
+                }
+            });
+
+            const dayInc = incidents.filter(x => x.date === date);
+            const incLines = dayInc.map(inc => `• ${inc.type}${inc.time ? ' (' + inc.time + ')' : ''}: ${inc.impact || '-'} [${inc.status === 'resolved' ? 'คลี่คลายแล้ว' : 'กำลังดำเนินการ'}]`);
+
+            return [
+                `📋 รายงานผล Daily IT Monitoring Log`,
+                `สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่`,
+                `📅 วันที่: ${formatThaiDate(date)}`,
+                `👤 ผู้ตรวจสอบ: ${inspector}`,
+                `━━━━━━━━━━━━━━━━━━━━`,
+                `✅ ปกติ: ${n} รายการ`,
+                `⚠️ เฝ้าระวัง: ${w} รายการ`,
+                `❌ พบปัญหา: ${i} รายการ`,
+                `⚡ เหตุการณ์พิเศษ: ${dayInc.length} รายการ`,
+                probLines.length ? `\n🔍 รายการเฝ้าระวัง / พบปัญหา:\n${probLines.join('\n')}` : '',
+                incLines.length ? `\n🚨 เหตุการณ์ไม่คาดฝัน:\n${incLines.join('\n')}` : ''
+            ].filter(Boolean).join('\n');
+        }
+
+        function openLineModal() {
+            const date = document.getElementById('check-date').value || getTodayStr();
+            const inspector = document.getElementById('inspector-select').value || '-';
+            document.getElementById('line-text').value = buildLineReportText(date, inspector, currentChecks);
+            document.getElementById('line-modal').classList.remove('hidden');
+        }
+
+        function openLineModalForDate(date) {
+            const log = logs.find(l => l.date === date);
+            const map = {};
+            if (log && Array.isArray(log.results)) {
+                log.results.forEach(r => { map[r.itemId] = r; });
+            }
+            const inspector = log ? log.inspector : (document.getElementById('inspector-select').value || '-');
+            document.getElementById('line-text').value = buildLineReportText(date, inspector, map);
+            document.getElementById('line-modal').classList.remove('hidden');
+        }
+
+        function copyLineText() {
+            const area = document.getElementById('line-text');
+            area.select();
+            document.execCommand('copy');
+            showToast('คัดลอกข้อความสำหรับส่ง LINE แล้ว', 'success');
+        }
+
+        function sendViaLineApp() {
+            const text = document.getElementById('line-text').value;
+            if (!text) return;
+            const shareUrl = 'https://line.me/R/msg/text/?' + encodeURIComponent(text);
+            window.open(shareUrl, '_blank', 'noopener,noreferrer');
+            showToast('กำลังเปิดแอป LINE เพื่อส่งรายงาน...', 'success');
+        }
+
+        function openImgModal(src, driveUrl) {
+            document.getElementById('img-modal-src').src = src;
+            document.getElementById('img-modal-link').innerHTML = driveUrl
+                ? `<a href="${driveUrl}" target="_blank" class="btn btn-navy btn-sm">เปิดรูปใน Google Drive</a>`
+                : '';
+            document.getElementById('img-modal').classList.remove('hidden');
+        }
+
+        /* ================= INIT ================= */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadAllData();
+            populateMonthYearSelectors('an-month', 'an-year');
+            populateMonthYearSelectors('mr-month', 'mr-year');
+            populateMonthYearSelectors('hi-month', 'hi-year');
+
+            renderInspectorDropdown();
+            renderIncidentChips();
+
+            document.getElementById('check-date').value = getTodayStr();
+            onDateChange();
+            updateClockAndReminder();
+            setInterval(updateClockAndReminder, 1000);
+        });
+    </script>
+</body>
+</html>
