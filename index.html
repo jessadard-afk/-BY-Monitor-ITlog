@@ -96,15 +96,41 @@
         }
 
         .brand-logo {
-            width: 44px;
-            height: 44px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.12);
-            border: 1.5px solid rgba(245, 158, 11, 0.7);
+            width: 48px;
+            height: 48px;
+            border-radius: 13px;
+            background: linear-gradient(145deg, rgba(37, 99, 235, 0.35), rgba(11, 31, 68, 0.65));
+            border: 1.5px solid rgba(245, 158, 11, 0.8);
+            box-shadow: 0 4px 14px rgba(11, 31, 68, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .brand-logo:hover {
+            transform: scale(1.06);
+            box-shadow: 0 6px 18px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+        }
+
+        .logo-lens {
+            transform-origin: 18px 14px;
+            animation: lensScan 3.2s ease-in-out infinite;
+        }
+
+        .logo-scan-line {
+            animation: screenPulse 2.4s ease-in-out infinite;
+        }
+
+        @keyframes lensScan {
+            0%, 100% { transform: translate(-1.6px, -0.8px) rotate(-6deg); }
+            50% { transform: translate(1.4px, 0.8px) rotate(6deg); }
+        }
+
+        @keyframes screenPulse {
+            0%, 100% { opacity: 0.45; }
+            50% { opacity: 1; }
         }
 
         .brand-title {
@@ -744,7 +770,12 @@
         /* ================= PRINT SIGNATURE BLOCK ================= */
         .sig-box-print {
             text-align: center;
-            padding: 16px 10px 10px;
+            padding: 18px 10px 8px;
+        }
+        .sig-line {
+            border-top: 1px solid #334155;
+            width: 230px;
+            margin: 48px auto 8px;
         }
         .sig-line {
             border-top: 1px solid #334155;
@@ -881,18 +912,35 @@
 
         /* ================= PDF CAPTURE AREA ================= */
         #pdfReportCapture {
-            background: #ffffff;
+            background: transparent;
             font-family: 'Sarabun', 'Prompt', sans-serif;
-            padding: 16px;
-            border-radius: 10px;
+            padding: 0;
+            border: none;
+        }
+
+        .pdf-page {
+            background: #ffffff;
             border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 24px 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 14px rgba(11, 31, 68, 0.08);
+            box-sizing: border-box;
+        }
+
+        .pdf-page-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #64748b;
+            text-align: right;
+            margin-bottom: 8px;
         }
 
         /* ================= PRINT STYLES (A4 Landscape) ================= */
         @media print {
             @page {
                 size: A4 landscape;
-                margin: 8mm;
+                margin: 14mm 14mm 14mm 14mm;
             }
             html, body {
                 background: #ffffff !important;
@@ -902,7 +950,7 @@
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            .no-print, .app-header, .eod-banner, .toast, .modal-backdrop, .loading-overlay {
+            .no-print, .app-header, .eod-banner, .toast, .modal-backdrop, .loading-overlay, .pdf-page-label {
                 display: none !important;
             }
             .container {
@@ -915,6 +963,18 @@
             #pdfReportCapture {
                 border: none !important;
                 padding: 0 !important;
+                background: #ffffff !important;
+            }
+            .pdf-page {
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                padding: 2mm 2mm 0 2mm !important;
+                margin: 0 !important;
+            }
+            .pdf-page-break {
+                page-break-before: always !important;
+                break-before: page !important;
             }
             .card {
                 border: none !important;
@@ -928,12 +988,16 @@
             }
             .matrix-table .sticky-col {
                 position: static !important;
-                min-width: 145px !important;
+                min-width: 135px !important;
+                max-width: 170px !important;
             }
             .matrix-table th, .matrix-table td {
-                padding: 2px 1px !important;
+                padding: 2.5px 1.5px !important;
                 font-size: 6.8pt !important;
-                min-width: 14px !important;
+                min-width: 13px !important;
+            }
+            .sig-line {
+                margin: 42px auto 6px !important;
             }
             .matrix-table .col-weekend {
                 background: #e2e8f0 !important;
@@ -981,9 +1045,19 @@
         <div class="header-inner">
             <div class="brand">
                 <div class="brand-logo" aria-hidden="true">
-                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        <path d="m9 12 2 2 4-4" stroke="#ffffff"></path>
+                    <svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                        <!-- จอคอมพิวเตอร์ -->
+                        <rect x="3" y="4" width="20" height="14" rx="2.6" stroke="#ffffff" stroke-width="2" fill="rgba(59, 130, 246, 0.22)"></rect>
+                        <!-- ขาตั้งจอ -->
+                        <path d="M13 18v3.5M9.2 21.5h7.6" stroke="#cbd5e1" stroke-width="2"></path>
+                        <!-- เส้นข้อมูล/สถานะบนหน้าจอ -->
+                        <path class="logo-scan-line" d="M6.5 9.5h7.5M6.5 13h5" stroke="#60a5fa" stroke-width="1.8"></path>
+                        <!-- แว่นขยายกำลังส่อง (เคลื่อนไหวเบา ๆ) -->
+                        <g class="logo-lens">
+                            <circle cx="18" cy="12.5" r="4.8" fill="rgba(11, 31, 68, 0.88)" stroke="#f59e0b" stroke-width="2"></circle>
+                            <path d="M16.2 11.4a2.2 2.2 0 0 1 2.2-1.2" stroke="#fde68a" stroke-width="1.2"></path>
+                            <line x1="21.5" y1="16" x2="24.8" y2="19.3" stroke="#f59e0b" stroke-width="2.4"></line>
+                        </g>
                     </svg>
                 </div>
                 <div>
@@ -991,6 +1065,7 @@
                     <p class="brand-sub">
                         <span>สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ (อ.บัวใหญ่ • อ.บัวลาย • อ.สีดา)</span>
                         <span class="live-badge"><span class="live-dot"></span> LIVE</span>
+                        <span id="live-clock" style="font-variant-numeric: tabular-nums;">เวลา --:--:--</span>
                     </p>
                 </div>
             </div>
@@ -1003,51 +1078,36 @@
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
                     <span>พิมพ์ / PDF</span>
                 </button>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="exportAllScreenshotsPNG()">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                    <span>แคปหน้าจอ (PNG)</span>
+                </button>
             </div>
         </div>
 
-        <!-- Horizontal Scrollable Navigation Tabs -->
+        <!-- Navigation Tabs -->
         <div class="nav-wrap">
             <nav class="nav-tabs" aria-label="เมนูหลัก">
-                <button type="button" class="tab-btn active" data-tab="form" onclick="switchTab('form')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
-                    <span>เช็คลิสต์รายวัน</span>
-                </button>
+                <button type="button" class="tab-btn active" data-tab="form" onclick="switchTab('form')">เช็คลิสต์รายวัน</button>
                 <button type="button" class="tab-btn" data-tab="issues" onclick="switchTab('issues')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
                     <span>ติดตามปัญหา</span>
                     <span id="issues-badge" class="tab-badge hidden">0</span>
                 </button>
-                <button type="button" class="tab-btn" data-tab="analytics" onclick="switchTab('analytics')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                    <span>สถิติและแนวโน้ม</span>
-                </button>
-                <button type="button" class="tab-btn" data-tab="monthly" onclick="switchTab('monthly')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                    <span>รายงานประจำเดือน</span>
-                </button>
-                <button type="button" class="tab-btn" data-tab="history" onclick="switchTab('history')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                    <span>ประวัติย้อนหลัง</span>
-                </button>
-                <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                    <span>จัดการรายการ &amp; ตั้งค่า</span>
-                </button>
+                <button type="button" class="tab-btn" data-tab="analytics" onclick="switchTab('analytics')">สถิติและแนวโน้ม</button>
+                <button type="button" class="tab-btn" data-tab="monthly" onclick="switchTab('monthly')">รายงานประจำเดือน</button>
+                <button type="button" class="tab-btn" data-tab="history" onclick="switchTab('history')">ประวัติย้อนหลัง</button>
+                <button type="button" class="tab-btn" data-tab="settings" onclick="switchTab('settings')">จัดการรายการ &amp; ตั้งค่า</button>
             </nav>
         </div>
     </header>
 
-    <!-- ================= STICKY END-OF-DAY REMINDER ================= -->
+    <!-- Sticky End-of-Day Reminder Banner -->
     <div id="eod-banner" class="eod-banner hidden no-print">
         <div class="eod-inner">
+            <span id="eod-text">มีรายการค้างแก้ไข กรุณาอัปเดตผลการแก้ไขก่อนสิ้นวันทำการ (16:30 น.)</span>
             <div style="display:flex; align-items:center; gap:8px;">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fef08a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                <span id="eod-text">มีรายการค้างแก้ไข กรุณาอัปเดตผลการแก้ไขก่อนสิ้นวันทำการ (16:30 น.)</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:8px;">
-                <span id="eod-countdown" class="eod-countdown">--:--:--</span>
-                <button type="button" class="btn btn-light btn-sm" onclick="switchTab('issues')">ไปอัปเดตปัญหา</button>
+                <span class="eod-countdown" id="eod-countdown">--:--:--</span>
+                <button type="button" class="btn btn-light btn-sm" onclick="switchTab('issues')">ไปติดตามปัญหา</button>
             </div>
         </div>
     </div>
@@ -1055,26 +1115,22 @@
     <!-- ================= MAIN CONTAINER ================= -->
     <main class="container">
 
-        <!-- ========== TAB 1: DAILY CHECKLIST ========== -->
+        <!-- TAB 1: DAILY CHECKLIST -->
         <section id="tab-form" class="tab-section">
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                        <span>ข้อมูลการตรวจสอบประจำวัน</span>
-                    </h2>
-                    <span id="live-clock" class="pill pill-header">เวลา --:--:--</span>
+                    <h2 class="card-title">ข้อมูลการตรวจสอบประจำวัน</h2>
+                    <div id="daily-summary-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
                 </div>
                 <div class="card-body">
-                    <div class="grid-3">
-                        <div class="form-group" style="grid-column: span 2;">
-                            <label for="check-date">วันที่ตรวจสอบ</label>
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label for="check-date">วันที่ตรวจสอบ <span id="check-date-thai" style="font-weight:500; color:var(--navy-mid);"></span></label>
                             <div class="date-nav">
                                 <button type="button" class="btn btn-light btn-sm" onclick="shiftDate(-1)">&lt; วันก่อนหน้า</button>
-                                <input type="date" id="check-date" style="width:auto; min-width:155px;" onchange="onDateChange()">
+                                <input type="date" id="check-date" style="width:auto; flex:1; min-width:145px;" onchange="onDateChange()">
                                 <button type="button" class="btn btn-light btn-sm" onclick="shiftDate(1)">วันถัดไป &gt;</button>
                                 <button type="button" class="btn btn-navy btn-sm" onclick="goToday()">วันนี้</button>
-                                <span id="check-date-thai" style="font-size:0.86rem; font-weight:600; color:var(--navy-mid); margin-left:4px;"></span>
                             </div>
                         </div>
                         <div class="form-group">
@@ -1089,44 +1145,34 @@
                     </div>
 
                     <div id="holiday-alert" class="holiday-alert hidden">
-                        <span id="holiday-msg">วันที่เลือกเป็นวันหยุดราชการ</span>
-                        <span class="pill pill-holiday">โปรดตรวจสอบก่อนบันทึก</span>
+                        <span id="holiday-msg">วันหยุดราชการ</span>
                     </div>
 
-                    <div style="margin-top:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
-                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
-                            <button type="button" class="btn btn-green btn-sm" onclick="markAllNormal()">
-                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
-                                <span>ปกติทั้งหมด</span>
-                            </button>
-                            <button type="button" class="btn btn-light btn-sm" onclick="clearCurrentForm()">ล้างค่าหน้าจอ</button>
-                        </div>
-                        <div id="daily-summary-pills" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+                    <div style="margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+                        <button type="button" class="btn btn-green btn-sm" onclick="markAllNormal()">ติ๊ก "ปกติ" ทั้งหมด</button>
+                        <button type="button" class="btn btn-light btn-sm" onclick="clearCurrentForm()">ล้างค่าบนหน้าจอ</button>
                     </div>
                 </div>
             </div>
 
-            <!-- Dynamic Checklist Categories -->
+            <!-- Checklist Categories injected here -->
             <div id="checklist-container"></div>
 
-            <!-- Unexpected Incidents Card -->
+            <!-- Special Incidents Card -->
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-                        <span>เหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำวัน</span>
-                    </h2>
-                    <span class="pill pill-header">บันทึกได้หลายเหตุการณ์ต่อวัน</span>
+                    <h3 class="card-title">บันทึกเหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำวัน</h3>
+                    <span class="pill pill-header">ถ้ามี</span>
                 </div>
                 <div class="card-body">
-                    <div style="margin-bottom:10px;">
-                        <div style="font-size:0.82rem; font-weight:600; color:var(--navy-dark); margin-bottom:6px;">เลือกประเภทเหตุการณ์:</div>
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label>เลือกประเภทเหตุการณ์</label>
                         <div id="incident-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
                     </div>
-                    <div class="grid-3">
+                    <div class="grid-2">
                         <div class="form-group">
-                            <label for="inc-time">ช่วงเวลาเกิดเหตุ</label>
-                            <input type="text" id="inc-time" placeholder="เช่น 10:15 - 11:00 น.">
+                            <label for="inc-time">ช่วงเวลาที่เกิดเหตุ (เช่น 10:15–11:00 น.)</label>
+                            <input type="text" id="inc-time" placeholder="ระบุช่วงเวลา">
                         </div>
                         <div class="form-group">
                             <label for="inc-status">สถานะเหตุการณ์</label>
@@ -1136,351 +1182,409 @@
                             </select>
                         </div>
                         <div class="form-group">
-                            <label for="inc-photo">แนบรูปถ่ายหลักฐาน (ไม่บังคับ)</label>
-                            <input type="file" id="inc-photo" accept="image/*" onchange="handleIncidentPhotoSelect(event)">
-                        </div>
-                    </div>
-                    <div class="grid-2" style="margin-top:10px;">
-                        <div class="form-group">
-                            <label for="inc-impact">ผลกระทบต่อระบบ / การให้บริการ</label>
+                            <label for="inc-impact">ผลกระทบต่อการให้บริการ</label>
                             <textarea id="inc-impact" rows="2" placeholder="ระบุผลกระทบที่เกิดขึ้น..."></textarea>
                         </div>
                         <div class="form-group">
                             <label for="inc-action">การแก้ไข / การประสานงาน</label>
-                            <textarea id="inc-action" rows="2" placeholder="ระบุการแจ้งซ่อมหรือการแก้ไขเบื้องต้น..."></textarea>
+                            <textarea id="inc-action" rows="2" placeholder="ระบุแนวทางแก้ไขหรือการแจ้งหน่วยงาน..."></textarea>
                         </div>
                     </div>
-                    <div id="inc-photo-preview" class="hidden" style="margin-top:10px; display:flex; align-items:center; gap:10px;"></div>
-                    <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
-                        <button type="button" class="btn btn-amber" onclick="saveIncident()">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                            <span id="inc-submit-label">เพิ่มเหตุการณ์พิเศษ</span>
-                        </button>
-                        <button type="button" id="inc-cancel-edit" class="btn btn-light hidden" onclick="resetIncidentForm()">ยกเลิกการแก้ไข</button>
+                    <div style="margin-top:10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                            <label class="btn btn-light btn-sm" style="cursor:pointer;">
+                                <span>แนบรูปเหตุการณ์พิเศษ</span>
+                                <input type="file" id="inc-photo" accept="image/*" style="display:none;" onchange="handleIncidentPhotoSelect(event)">
+                            </label>
+                            <div id="inc-photo-preview" class="hidden" style="display:flex; align-items:center; gap:8px;"></div>
+                        </div>
+                        <div style="display:flex; gap:8px;">
+                            <button type="button" id="inc-cancel-edit" class="btn btn-light btn-sm hidden" onclick="resetIncidentForm()">ยกเลิกแก้ไข</button>
+                            <button type="button" class="btn btn-navy btn-sm" onclick="saveIncident()"><span id="inc-submit-label">เพิ่มเหตุการณ์พิเศษ</span></button>
+                        </div>
                     </div>
-                    <hr style="border:none; border-top:1px solid #e2e8f0; margin:16px 0;">
-                    <div id="daily-incidents-list"></div>
+
+                    <div id="daily-incidents-list" style="margin-top:14px;"></div>
                 </div>
             </div>
 
-            <!-- Save Daily Checklist Button -->
+            <!-- Action Bar -->
             <div class="card">
                 <div class="card-body" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
-                    <div style="font-size:0.86rem; color:var(--text-muted);">
-                        กดบันทึกเพื่อจัดเก็บข้อมูลลงระบบและอัปเดตสถานะในรายงานประจำเดือนและประวัติย้อนหลัง
+                    <div style="font-size:0.84rem; color:var(--text-muted);">
+                        ตรวจสอบรายการครบแล้ว กดปุ่มบันทึกเพื่อจัดเก็บข้อมูลและซิงก์ไปยังฐานข้อมูล
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px;">
                         <button type="button" class="btn btn-line btn-lg" onclick="openLineModal()">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
                             <span>ส่งไลน์</span>
                         </button>
-                        <button type="button" class="btn btn-navy btn-lg" onclick="saveDailyLog()">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-                            <span>บันทึกผลการตรวจสอบ</span>
-                        </button>
+                        <button type="button" class="btn btn-navy btn-lg" onclick="saveDailyLog()">บันทึกผลการตรวจสอบ</button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ========== TAB 2: ISSUE TRACKER ========== -->
+        <!-- TAB 2: ISSUE TRACKER -->
         <section id="tab-issues" class="tab-section hidden">
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                        <span>ติดตามปัญหาและเหตุการณ์พิเศษ</span>
-                    </h2>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                        <select id="issue-filter-type" onchange="renderIssues()" style="width:auto; min-width:140px;">
-                            <option value="all">ทุกประเภท</option>
-                            <option value="checklist">เฉพาะเช็คลิสต์</option>
-                            <option value="incident">เฉพาะเหตุการณ์พิเศษ</option>
-                        </select>
-                        <select id="issue-filter-status" onchange="renderIssues()" style="width:auto; min-width:150px;">
-                            <option value="all">ทุกสถานะ</option>
-                            <option value="pending">รอดำเนินการ</option>
-                            <option value="resolved">แก้ไขเรียบร้อยแล้ว</option>
-                        </select>
-                    </div>
+                    <h2 class="card-title">ติดตามรายการเฝ้าระวัง / พบปัญหา / เหตุการณ์พิเศษ</h2>
                 </div>
                 <div class="card-body">
+                    <div class="grid-2" style="margin-bottom:14px;">
+                        <div class="form-group">
+                            <label for="issue-filter-status">สถานะติดตาม</label>
+                            <select id="issue-filter-status" onchange="renderIssues()">
+                                <option value="pending">รอดำเนินการ / กำลังดำเนินการ</option>
+                                <option value="resolved">แก้ไขเรียบร้อยแล้ว / คลี่คลายแล้ว</option>
+                                <option value="all">ทั้งหมด</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="issue-filter-type">ประเภทรายการ</label>
+                            <select id="issue-filter-type" onchange="renderIssues()">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="checklist">รายการเช็คลิสต์</option>
+                                <option value="incident">เหตุการณ์พิเศษ</option>
+                            </select>
+                        </div>
+                    </div>
                     <div id="issues-list-container"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ========== TAB 3: ANALYTICS ========== -->
+        <!-- TAB 3: ANALYTICS -->
         <section id="tab-analytics" class="tab-section hidden">
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
-                        <span>สถิติและแนวโน้มปัญหาประจำเดือน</span>
-                    </h2>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                        <select id="an-month" onchange="renderAnalytics()" style="width:auto; min-width:115px;"></select>
-                        <select id="an-year" onchange="renderAnalytics()" style="width:auto; min-width:100px;"></select>
+                    <h2 class="card-title">สถิติและแนวโน้มประจำเดือน</h2>
+                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                        <select id="an-month" style="width:auto;" onchange="renderAnalytics()"></select>
+                        <select id="an-year" style="width:auto;" onchange="renderAnalytics()"></select>
                     </div>
                 </div>
                 <div class="card-body">
-                    <div id="analytics-kpi" class="grid-4" style="margin-bottom:16px;"></div>
+                    <div id="analytics-kpi" class="grid-4" style="margin-bottom:18px;"></div>
                     <div class="grid-2">
                         <div class="card" style="margin-bottom:0;">
-                            <div class="card-header"><h3 class="card-title">จำนวนปัญหาแยกตามหมวดหมู่</h3></div>
+                            <div class="card-header"><h3 class="card-title">จำนวนเฝ้าระวัง / พบปัญหา แยกตามหมวดหมู่</h3></div>
                             <div class="card-body" id="analytics-bars"></div>
                         </div>
                         <div class="card" style="margin-bottom:0;">
                             <div class="card-header"><h3 class="card-title">5 อันดับอุปกรณ์ที่พบปัญหาบ่อยที่สุด</h3></div>
-                            <div class="card-body table-wrap" id="analytics-top5"></div>
+                            <div class="card-body" id="analytics-top5"></div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ========== TAB 4: MONTHLY REPORT & PDF ========== -->
+        <!-- TAB 4: MONTHLY REPORT -->
         <section id="tab-monthly" class="tab-section hidden">
             <div class="card no-print">
                 <div class="card-header">
-                    <h2 class="card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                        <span>รายงานเช็คลิสต์ประจำเดือน (A4 แนวนอน)</span>
-                    </h2>
+                    <h2 class="card-title">รายงานสรุปประจำเดือน (A4 แนวนอน)</h2>
                     <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                        <button type="button" class="btn btn-header-ghost btn-sm" onclick="shiftMonth(-1)">&lt; เดือนก่อนหน้า</button>
-                        <select id="mr-month" onchange="renderMonthlyReport()" style="width:auto; min-width:115px;"></select>
-                        <select id="mr-year" onchange="renderMonthlyReport()" style="width:auto; min-width:100px;"></select>
+                        <button type="button" class="btn btn-header-ghost btn-sm" onclick="shiftMonth(-1)">&lt; เดือนก่อน</button>
+                        <select id="mr-month" style="width:auto;" onchange="renderMonthlyReport()"></select>
+                        <select id="mr-year" style="width:auto;" onchange="renderMonthlyReport()"></select>
                         <button type="button" class="btn btn-header-ghost btn-sm" onclick="shiftMonth(1)">เดือนถัดไป &gt;</button>
-                        <button type="button" class="btn btn-amber btn-sm" onclick="downloadMonthlyPDF()">ดาวน์โหลดไฟล์ PDF</button>
-                        <button type="button" class="btn btn-light btn-sm" onclick="window.print()">พิมพ์ผ่านเบราว์เซอร์</button>
                     </div>
+                </div>
+                <div class="card-body" style="display:flex; flex-wrap:wrap; gap:8px; justify-content:flex-end;">
+                    <button type="button" class="btn btn-navy btn-sm" onclick="downloadMonthlyPDF()">ดาวน์โหลดไฟล์ PDF</button>
+                    <button type="button" class="btn btn-light btn-sm" onclick="window.print()">พิมพ์ผ่านเบราว์เซอร์</button>
                 </div>
             </div>
 
-            <!-- Printable & PDF Capture Area -->
             <div id="pdfReportCapture">
-                <div style="text-align:center; margin-bottom:12px;">
-                    <h2 style="margin:0; font-size:1.2rem; color:#0b1f44;">รายงานสรุปการตรวจสอบระบบเทคโนโลยีสารสนเทศประจำเดือน</h2>
-                    <div style="font-size:0.95rem; font-weight:600; color:#1e3a8a; margin-top:2px;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
-                    <div id="mr-subtitle" style="font-size:0.9rem; color:#334155; margin-top:2px;">ประจำเดือน --</div>
-                </div>
-
-                <div id="mr-kpis" class="grid-4" style="margin-bottom:12px;"></div>
-
-                <div style="font-weight:700; font-size:0.88rem; color:#0b1f44; margin:10px 0 4px;">
-                    1. ตารางสรุปผลการตรวจเช็กประจำวัน (สัญลักษณ์: ✓ = ปกติ, ! = เฝ้าระวัง, ✗ = พบปัญหา)
-                </div>
-                <div class="mr-legend">
-                    <span><span class="mr-legend-box" style="background:#ffffff;"></span>วันทำการ</span>
-                    <span><span class="mr-legend-box" style="background:#e2e8f0;"></span>วันหยุดเสาร์-อาทิตย์</span>
-                    <span><span class="mr-legend-box" style="background:#ffe4e6; border-color:#f43f5e;"></span>วันหยุดราชการ / วันหยุดชดเชย</span>
-                </div>
-                <div class="table-wrap" id="mr-matrix-wrap"></div>
-                <div id="mr-holiday-list" style="font-size:0.78rem; color:#9f1239; margin-top:6px;"></div>
-                <div style="font-weight:700; font-size:0.88rem; color:#0b1f44; margin:14px 0 4px;">
-                    2. สรุปรายการเฝ้าระวัง / พบปัญหาประจำเดือน
-                </div>
-                <div class="table-wrap" id="mr-issues-wrap"></div>
-                <div style="font-weight:700; font-size:0.88rem; color:#0b1f44; margin:14px 0 4px;">
-                    3. สรุปเหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำเดือน
-                </div>
-                <div class="table-wrap" id="mr-incidents-wrap"></div>
-
-                <div style="margin-top:16px; font-size:0.8rem; color:#475569; text-align:right;" class="no-print">
-                    * พิมพ์รายงานประจำเดือนฉบับนี้เพื่อนำเสนอให้สรรพากรอำเภอลงนามรับรอง
-                </div>
-
-                <div class="grid-2" style="margin-top:14px; page-break-inside:avoid;">
-                    <div class="sig-box-print">
-                        <div class="sig-line"></div>
-                        <div style="font-weight:600; font-size:0.86rem;">ลงชื่อ ผู้ตรวจสอบ / ผู้จัดทำรายงาน</div>
-                        <div id="mr-name-inspector" style="font-size:0.8rem; color:#475569;">(....................................................)</div>
+                <!-- PAGE 1 -->
+                <div class="pdf-page" id="pdf-page-1">
+                    <div class="pdf-page-label no-print">หน้าที่ 1 (ตารางผลการตรวจสอบรายวัน)</div>
+                    <div style="text-align:center; border-bottom:2px solid #0b1f44; padding-bottom:10px; margin-bottom:12px;">
+                        <h2 style="margin:0; font-size:1.2rem; color:#0b1f44;">รายงานสรุปผลการตรวจสอบระบบและอุปกรณ์เทคโนโลยีสารสนเทศประจำเดือน</h2>
+                        <div style="font-size:0.95rem; font-weight:600; color:#1e3a8a;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ (ครอบคลุม อ.บัวใหญ่ อ.บัวลาย และ อ.สีดา)</div>
+                        <div id="mr-subtitle" style="font-size:0.9rem; color:#334155; margin-top:2px;"></div>
                     </div>
-                    <div class="sig-box-print">
-                        <div class="sig-line"></div>
-                        <div style="font-weight:600; font-size:0.86rem;">ลงชื่อ ผู้รับรอง / สรรพากรอำเภอ</div>
-                        <div id="mr-name-head" style="font-size:0.82rem; font-weight:600; color:#0b1f44;">(....................................................)</div>
-                        <div id="mr-pos-head" style="font-size:0.78rem; color:#475569;">สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่</div>
+
+                    <div id="mr-kpis" class="grid-4" style="margin-bottom:12px;"></div>
+
+                    <div class="mr-legend">
+                        <span><strong>✓</strong> ปกติ</span>
+                        <span><strong>!</strong> เฝ้าระวัง</span>
+                        <span><strong>✗</strong> พบปัญหา</span>
+                        <span><span class="mr-legend-box" style="background:#e2e8f0;"></span>วันเสาร์-อาทิตย์</span>
+                        <span><span class="mr-legend-box" style="background:#ffe4e6; border-color:#fda4af;"></span>วันหยุดราชการ/วันหยุดชดเชย</span>
+                    </div>
+
+                    <div style="font-weight:700; font-size:0.92rem; color:#0b1f44; margin:8px 0 4px;">1. ตารางผลการตรวจสอบรายวันประจำเดือน</div>
+                    <div id="mr-matrix-wrap" class="table-wrap"></div>
+                    <div id="mr-holiday-list" style="font-size:0.78rem; color:#9f1239; margin-top:6px;"></div>
+
+                    <!-- จุดลงนามท้ายแผ่นที่ 1 -->
+                    <div class="grid-2" style="margin-top:26px; page-break-inside:avoid;">
+                        <div class="sig-box-print">
+                            <div>ลงชื่อ.................................................... ผู้รายงาน / ผู้ตรวจสอบ</div>
+                            <div class="sig-line" style="border-top:none; margin:24px auto 6px;"></div>
+                            <div id="mr-name-inspector">(....................................................)</div>
+                            <div style="font-size:0.8rem; color:#475569;">เจ้าหน้าที่ผู้ปฏิบัติงาน</div>
+                        </div>
+                        <div class="sig-box-print">
+                            <div>ลงชื่อ.................................................... ผู้รับรองรายงาน</div>
+                            <div class="sig-line" style="border-top:none; margin:24px auto 6px;"></div>
+                            <div id="mr-name-head">(....................................................)</div>
+                            <div id="mr-pos-head" style="font-size:0.8rem; color:#475569;">สรรพากรอำเภอ</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 2 -->
+                <div class="pdf-page pdf-page-break" id="pdf-page-2">
+                    <div class="pdf-page-label no-print">หน้าที่ 2 (สรุปรายการเฝ้าระวัง / พบปัญหา และเหตุการณ์พิเศษ)</div>
+                    <div style="text-align:center; border-bottom:2px solid #0b1f44; padding-bottom:8px; margin-bottom:14px;">
+                        <h3 style="margin:0; font-size:1.08rem; color:#0b1f44;">รายละเอียดรายการเฝ้าระวัง / พบปัญหา และเหตุการณ์พิเศษประจำเดือน</h3>
+                        <div id="mr-subtitle-p2" style="font-size:0.86rem; color:#334155; margin-top:2px;"></div>
+                    </div>
+
+                    <div style="font-weight:700; font-size:0.94rem; color:#0b1f44; margin:10px 0 6px;">2. สรุปรายการเฝ้าระวัง / พบปัญหาประจำเดือน</div>
+                    <div id="mr-issues-wrap" class="table-wrap"></div>
+
+                    <div style="font-weight:700; font-size:0.94rem; color:#0b1f44; margin:20px 0 6px;">3. สรุปเหตุการณ์ไม่คาดฝัน / เหตุการณ์พิเศษประจำเดือน</div>
+                    <div id="mr-incidents-wrap" class="table-wrap"></div>
+
+                    <!-- จุดลงนามท้ายแผ่นที่ 2 -->
+                    <div class="grid-2" style="margin-top:34px; page-break-inside:avoid;">
+                        <div class="sig-box-print">
+                            <div>ลงชื่อ.................................................... ผู้รายงาน / ผู้ตรวจสอบ</div>
+                            <div class="sig-line" style="border-top:none; margin:24px auto 6px;"></div>
+                            <div id="mr-name-inspector-p2">(....................................................)</div>
+                            <div style="font-size:0.8rem; color:#475569;">เจ้าหน้าที่ผู้ปฏิบัติงาน</div>
+                        </div>
+                        <div class="sig-box-print">
+                            <div>ลงชื่อ.................................................... ผู้รับรองรายงาน</div>
+                            <div class="sig-line" style="border-top:none; margin:24px auto 6px;"></div>
+                            <div id="mr-name-head-p2">(....................................................)</div>
+                            <div id="mr-pos-head-p2" style="font-size:0.8rem; color:#475569;">สรรพากรอำเภอ</div>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ========== TAB 5: HISTORY ========== -->
+        <!-- TAB 5: HISTORY -->
         <section id="tab-history" class="tab-section hidden">
             <div class="card">
                 <div class="card-header">
-                    <h2 class="card-title">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-                        <span>ประวัติการตรวจสอบย้อนหลัง</span>
-                    </h2>
-                    <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                        <select id="hi-month" onchange="renderHistory()" style="width:auto; min-width:110px;"></select>
-                        <select id="hi-year" onchange="renderHistory()" style="width:auto; min-width:95px;"></select>
-                        <select id="hi-filter" onchange="renderHistory()" style="width:auto; min-width:165px;">
-                            <option value="all">ทั้งหมด</option>
-                            <option value="problem">เฉพาะวันที่มีปัญหา/เฝ้าระวัง</option>
-                            <option value="incident">เฉพาะวันที่มีเหตุการณ์พิเศษ</option>
-                            <option value="backdated">เฉพาะบันทึกย้อนหลัง</option>
-                        </select>
-                        <input type="text" id="hi-search" oninput="renderHistory()" placeholder="ค้นหาวันที่/ชื่อผู้ตรวจ..." style="width:auto; min-width:170px;">
-                        <button type="button" class="btn btn-green btn-sm" onclick="exportCSV()">ส่งออก CSV/Excel</button>
-                    </div>
+                    <h2 class="card-title">ประวัติการตรวจสอบย้อนหลัง</h2>
+                    <button type="button" class="btn btn-green btn-sm" onclick="exportCSV()">ส่งออก CSV (Excel)</button>
                 </div>
-                <div class="table-wrap" id="history-table-wrap"></div>
+                <div class="card-body">
+                    <div class="grid-4" style="margin-bottom:14px;">
+                        <div class="form-group">
+                            <label for="hi-month">เดือน</label>
+                            <select id="hi-month" onchange="renderHistory()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="hi-year">ปี พ.ศ.</label>
+                            <select id="hi-year" onchange="renderHistory()"></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="hi-filter">ตัวกรอง</label>
+                            <select id="hi-filter" onchange="renderHistory()">
+                                <option value="all">ทั้งหมด</option>
+                                <option value="problem">เฉพาะวันที่มีเฝ้าระวัง/พบปัญหา</option>
+                                <option value="incident">เฉพาะวันที่มีเหตุการณ์พิเศษ</option>
+                                <option value="backdated">เฉพาะรายการบันทึกย้อนหลัง</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="hi-search">ค้นหา (วันที่ / ชื่อผู้ตรวจ)</label>
+                            <input type="text" id="hi-search" placeholder="พิมพ์คำค้นหา..." oninput="renderHistory()">
+                        </div>
+                    </div>
+                    <div id="history-table-wrap" class="table-wrap"></div>
+                </div>
             </div>
         </section>
 
-        <!-- ========== TAB 6: SETTINGS ========== -->
+        <!-- TAB 6: SETTINGS -->
         <section id="tab-settings" class="tab-section hidden">
             <div class="grid-2">
                 <!-- Manage Checklist Items -->
                 <div class="card">
                     <div class="card-header">
-                        <h2 class="card-title">จัดการรายการอุปกรณ์ตรวจสอบ</h2>
-                        <button type="button" class="btn btn-amber btn-sm" onclick="resetToDefaultItems()">รีเซ็ตเป็นรายการมาตรฐานสาขาบัวใหญ่</button>
+                        <h3 class="card-title">จัดการรายการอุปกรณ์ตรวจสอบ</h3>
+                        <button type="button" class="btn btn-header-ghost btn-sm" onclick="resetToDefaultItems()">รีเซ็ตเป็นรายการมาตรฐานสาขาบัวใหญ่</button>
                     </div>
                     <div class="card-body">
                         <div class="form-group" style="margin-bottom:8px;">
                             <label for="new-item-cat">หมวดหมู่</label>
                             <select id="new-item-cat"></select>
                         </div>
-                        <div style="display:flex; gap:8px; margin-bottom:14px;">
+                        <div style="display:flex; gap:8px; margin-bottom:12px;">
                             <input type="text" id="new-item-name" placeholder="ชื่อรายการอุปกรณ์ใหม่...">
-                            <button type="button" class="btn btn-navy" onclick="addChecklistItem()">เพิ่ม</button>
+                            <button type="button" class="btn btn-navy btn-sm" onclick="addChecklistItem()">เพิ่มรายการ</button>
                         </div>
-                        <div id="manage-items-list" style="max-height:300px; overflow-y:auto;"></div>
+                        <div id="manage-items-list" style="max-height:360px; overflow-y:auto;"></div>
                     </div>
                 </div>
 
-                <!-- Manage Inspectors -->
+                <!-- Manage Inspectors & Head Officer -->
+                <div>
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">รายชื่อเจ้าหน้าที่ผู้ตรวจสอบ</h3></div>
+                        <div class="card-body">
+                            <div class="grid-2" style="margin-bottom:8px;">
+                                <input type="text" id="new-inspector-name" placeholder="ชื่อ-สกุล">
+                                <input type="text" id="new-inspector-position" placeholder="ตำแหน่ง">
+                            </div>
+                            <button type="button" class="btn btn-navy btn-sm" style="margin-bottom:12px;" onclick="addInspector()">เพิ่มรายชื่อเจ้าหน้าที่</button>
+                            <div id="manage-inspectors-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3 class="card-title">ข้อมูลสรรพากรอำเภอ (ผู้ลงนามรายงาน)</h3></div>
+                        <div class="card-body">
+                            <div class="form-group" style="margin-bottom:8px;">
+                                <label for="head-name-input">ชื่อ-สกุล</label>
+                                <input type="text" id="head-name-input" placeholder="ระบุชื่อ-สกุล">
+                            </div>
+                            <div class="form-group" style="margin-bottom:10px;">
+                                <label for="head-position-input">ตำแหน่ง</label>
+                                <input type="text" id="head-position-input" placeholder="สรรพากรอำเภอ">
+                            </div>
+                            <button type="button" class="btn btn-green btn-sm" onclick="saveHeadOfficer()">บันทึกข้อมูลสรรพากรอำเภอ</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <!-- Google Sheets Database -->
                 <div class="card">
-                    <div class="card-header"><h2 class="card-title">จัดการรายชื่อเจ้าหน้าที่ผู้ตรวจสอบ</h2></div>
+                    <div class="card-header">
+                        <h3 class="card-title">เชื่อมต่อฐานข้อมูลกลาง Google Sheets</h3>
+                        <span id="gsheet-badge" class="pill pill-header">ยังไม่ได้ตั้งค่า</span>
+                    </div>
                     <div class="card-body">
-                        <div class="grid-2" style="gap:8px; margin-bottom:8px;">
-                            <input type="text" id="new-inspector-name" placeholder="ชื่อ-นามสกุล เจ้าหน้าที่...">
-                            <input type="text" id="new-inspector-position" placeholder="ตำแหน่ง (เช่น เจ้าพนักงานสรรพากรชำนาญงาน)">
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label for="gsheet-url">Google Apps Script Web App URL</label>
+                            <input type="url" id="gsheet-url" placeholder="https://script.google.com/macros/s/.../exec">
                         </div>
-                        <div style="margin-bottom:14px;">
-                            <button type="button" class="btn btn-navy btn-sm" onclick="addInspector()">เพิ่มรายชื่อเจ้าหน้าที่</button>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" class="btn btn-navy btn-sm" onclick="saveSheetSettings()">บันทึก URL</button>
+                            <button type="button" class="btn btn-light btn-sm" onclick="testSheetConnection()">ทดสอบการเชื่อมต่อ</button>
+                            <button type="button" class="btn btn-green btn-sm" onclick="syncAllToGoogleSheets()">ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets</button>
+                            <button type="button" class="btn btn-amber btn-sm" onclick="pullFromGoogleSheets()">ดึงข้อมูลล่าสุด</button>
                         </div>
-                        <div id="manage-inspectors-list" style="max-height:300px; overflow-y:auto;"></div>
+                    </div>
+                </div>
+
+                <!-- Google Drive Photo Storage -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">เชื่อมต่อ Google Drive (จัดเก็บรูปภาพหลักฐาน)</h3>
+                        <span id="gd-badge" class="pill pill-header">ยังไม่ได้ตั้งค่า</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label for="gd-url">Google Apps Script Web App URL</label>
+                            <input type="url" id="gd-url" placeholder="https://script.google.com/macros/s/.../exec">
+                        </div>
+                        <div class="form-group" style="margin-bottom:10px;">
+                            <label for="gd-folder">Google Drive Folder ID</label>
+                            <input type="text" id="gd-folder" placeholder="Folder ID">
+                        </div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" class="btn btn-navy btn-sm" onclick="saveDriveSettings()">บันทึกการตั้งค่า Drive</button>
+                            <button type="button" class="btn btn-light btn-sm" onclick="testDriveConnection()">ทดสอบการเชื่อมต่อ</button>
+                            <button type="button" class="btn btn-amber btn-sm" onclick="openAppsScriptModal()">ดูโค้ด Code.gs</button>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- District Revenue Officer Info Card -->
-            <div class="card">
-                <div class="card-header"><h2 class="card-title">ข้อมูลสรรพากรอำเภอ (ผู้รับรอง/ลงนามรายงาน)</h2></div>
-                <div class="card-body">
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label for="head-name-input">ชื่อ-สกุล สรรพากรอำเภอ</label>
-                            <input type="text" id="head-name-input" placeholder="เช่น นาย/นาง/นางสาว ...">
+            <div class="grid-2">
+                <!-- Custom Holidays -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">จัดการวันหยุดราชการพิเศษ / วันหยุดชดเชย</h3></div>
+                    <div class="card-body">
+                        <div class="grid-2" style="margin-bottom:8px;">
+                            <input type="date" id="new-holiday-date">
+                            <input type="text" id="new-holiday-name" placeholder="ชื่อวันหยุด...">
                         </div>
-                        <div class="form-group">
-                            <label for="head-position-input">ตำแหน่ง</label>
-                            <input type="text" id="head-position-input" placeholder="เช่น สรรพากรอำเภอ / รักษาการในตำแหน่งสรรพากรอำเภอ">
-                        </div>
-                    </div>
-                    <div style="margin-top:12px;">
-                        <button type="button" class="btn btn-navy btn-sm" onclick="saveHeadOfficer()">บันทึกข้อมูลสรรพากรอำเภอ</button>
+                        <button type="button" class="btn btn-navy btn-sm" style="margin-bottom:10px;" onclick="addCustomHoliday()">เพิ่มวันหยุด</button>
+                        <div id="manage-holidays-list"></div>
                     </div>
                 </div>
-            </div>
 
-            <!-- Custom Official Holidays Card -->
-            <div class="card">
-                <div class="card-header"><h2 class="card-title">จัดการวันหยุดราชการพิเศษ / วันหยุดชดเชย</h2></div>
-                <div class="card-body">
-                    <p style="font-size:0.82rem; color:var(--text-muted); margin-top:0;">
-                        ระบบแยกสีวันเสาร์-อาทิตย์และวันหยุดราชการประจำปีให้อัตโนมัติแล้ว หากมีวันหยุดทางศาสนา (เช่น มาฆบูชา, วิสาขบูชา, อาสาฬหบูชา) หรือวันหยุดชดเชย สามารถเพิ่มได้ที่นี่ครับ
-                    </p>
-                    <div class="grid-3" style="gap:8px; margin-bottom:10px;">
-                        <input type="date" id="new-holiday-date">
-                        <input type="text" id="new-holiday-name" placeholder="ชื่อวันหยุด เช่น วันวิสาขบูชา">
-                        <button type="button" class="btn btn-navy btn-sm" onclick="addCustomHoliday()">เพิ่มวันหยุดราชการ</button>
-                    </div>
-                    <div id="manage-holidays-list" style="max-height:220px; overflow-y:auto;"></div>
-                </div>
-            </div>
-
-            <!-- Backup & Restore JSON -->
-            <div class="card">
-                <div class="card-header"><h2 class="card-title">สำรองและกู้คืนข้อมูล (JSON Backup &amp; Restore)</h2></div>
-                <div class="card-body" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
-                    <button type="button" class="btn btn-navy" onclick="exportJSON()">Export JSON (สำรองข้อมูลทั้งหมด)</button>
-                    <label class="btn btn-light" style="cursor:pointer;">
-                        <span>Import JSON (นำเข้าข้อมูล)</span>
-                        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
-                    </label>
-                    <button type="button" class="btn btn-red" onclick="openClearDataModal()">ล้างข้อมูลการบันทึกทั้งหมด</button>
-                    <button type="button" class="btn btn-green" onclick="runAutoFill2026(true)">เติมข้อมูลปกติ (ม.ค.–พ.ย. 2569)</button>
-                    <span style="font-size:0.82rem; color:var(--text-muted);">แนะนำให้สำรองข้อมูลเป็นไฟล์ JSON เก็บไว้ใน Google Drive เป็นประจำ</span>
-                </div>
-            </div>
-
-            <!-- Google Sheets Database Sync -->
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">เชื่อมต่อฐานข้อมูลกลาง Google Sheets</h2>
-                    <span id="gsheet-badge" class="pill pill-resolved">ตั้งค่า URL แล้ว</span>
-                </div>
-                <div class="card-body">
-                    <div class="form-group" style="margin-bottom:10px;">
-                        <label for="gsheet-url">Google Apps Script Web App URL</label>
-                        <input type="url" id="gsheet-url" placeholder="https://script.google.com/macros/s/.../exec">
-                    </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-                        <button type="button" class="btn btn-navy btn-sm" onclick="saveSheetSettings()">บันทึก URL</button>
-                        <button type="button" class="btn btn-light btn-sm" onclick="testSheetConnection()">ทดสอบการเชื่อมต่อ</button>
-                        <button type="button" class="btn btn-green btn-sm" onclick="syncAllToGoogleSheets()">ซิงก์ข้อมูลทั้งหมดขึ้น Google Sheets</button>
-                        <button type="button" class="btn btn-amber btn-sm" onclick="pullFromGoogleSheets()">ดึงข้อมูลล่าสุดจาก Google Sheets</button>
-                    </div>
-                    <div style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">
-                        * ระบบจะบันทึกข้อมูลรายวันขึ้น Google Sheets อัตโนมัติทุกครั้งที่กด "บันทึกผลการตรวจสอบ" และสามารถกดซิงก์ทั้งหมดเพื่อส่งข้อมูลช่วง ม.ค.–พ.ย. 2569 ขึ้นฐานข้อมูลได้ทันที
+                <!-- Backup / Restore / Tools -->
+                <div class="card">
+                    <div class="card-header"><h3 class="card-title">สำรอง / กู้คืนข้อมูล และเครื่องมือระบบ</h3></div>
+                    <div class="card-body" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <button type="button" class="btn btn-navy btn-sm" onclick="exportJSON()">สำรองข้อมูล (Export JSON)</button>
+                        <label class="btn btn-light btn-sm" style="cursor:pointer;">
+                            <span>นำเข้าข้อมูล (Import JSON)</span>
+                            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)">
+                        </label>
+                        <button type="button" class="btn btn-amber btn-sm" onclick="runAutoFill2026(true)">เติมข้อมูลปกติ (ม.ค.–พ.ย. 2569)</button>
+                        <button type="button" class="btn btn-red btn-sm" onclick="openClearDataModal()">ล้างข้อมูลการบันทึกทั้งหมด</button>
                     </div>
                 </div>
             </div>
         </section>
+
     </main>
 
     <!-- ================= MODALS ================= -->
+    <!-- LINE Modal -->
+    <div id="line-modal" class="modal-backdrop hidden" onclick="closeModal('line-modal')">
+        <div class="modal-box" onclick="event.stopPropagation()">
+            <div class="card-header">
+                <h3 class="card-title">ข้อความสรุปรายงานส่ง LINE</h3>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('line-modal')">ปิด</button>
+            </div>
+            <div class="modal-body">
+                <textarea id="line-text" rows="13" readonly style="font-size:0.86rem; line-height:1.55;"></textarea>
+            </div>
+            <div class="modal-footer" style="flex-wrap:wrap;">
+                <button type="button" class="btn btn-light" onclick="closeModal('line-modal')">ปิด</button>
+                <button type="button" class="btn btn-navy" onclick="copyLineText()">คัดลอกข้อความ</button>
+                <button type="button" class="btn btn-line" onclick="sendViaLineApp()">เปิดแอป LINE เพื่อส่ง</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Image Preview Modal -->
     <div id="img-modal" class="modal-backdrop hidden" onclick="closeModal('img-modal')">
-        <div class="modal-box" style="max-width:780px;" onclick="event.stopPropagation()">
+        <div class="modal-box" style="max-width:720px;" onclick="event.stopPropagation()">
             <div class="card-header">
                 <h3 class="card-title">รูปภาพหลักฐาน</h3>
                 <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('img-modal')">ปิด</button>
             </div>
             <div class="modal-body" style="text-align:center;">
-                <img id="img-modal-src" src="" alt="หลักฐาน" style="max-width:100%; max-height:70vh; border-radius:8px;">
-                <div id="img-modal-link" style="margin-top:10px;"></div>
+                <img id="img-modal-src" src="" alt="รูปหลักฐาน" style="max-width:100%; max-height:65vh; border-radius:8px;">
+                <div id="img-modal-link" style="margin-top:12px;"></div>
             </div>
         </div>
     </div>
 
-    <!-- LINE Summary Modal -->
-    <div id="line-modal" class="modal-backdrop hidden" onclick="closeModal('line-modal')">
-        <div class="modal-box" onclick="event.stopPropagation()">
+    <!-- Apps Script Modal -->
+    <div id="gs-modal" class="modal-backdrop hidden" onclick="closeModal('gs-modal')">
+        <div class="modal-box" style="max-width:760px;" onclick="event.stopPropagation()">
             <div class="card-header">
-                <h3 class="card-title">ส่งรายงานผลประจำวันทาง LINE</h3>
-                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('line-modal')">ปิด</button>
+                <h3 class="card-title">โค้ด Google Apps Script (Code.gs)</h3>
+                <button type="button" class="btn btn-header-ghost btn-sm" onclick="closeModal('gs-modal')">ปิด</button>
             </div>
             <div class="modal-body">
-                <textarea id="line-text" rows="13" readonly style="font-size:0.86rem; background:#f8fafc; line-height:1.55;"></textarea>
-                <div style="font-size:0.78rem; color:var(--text-muted); margin-top:8px;">
-                    * กด <strong>"เปิดแอป LINE เพื่อส่ง"</strong> เพื่อส่งตรงเข้ากลุ่ม/แชตในแอป LINE หรือกด <strong>"คัดลอกข้อความ"</strong> เพื่อนำไปวางเองครับ
-                </div>
+                <textarea id="gs-code-area" rows="14" readonly style="font-family:monospace; font-size:0.8rem;"></textarea>
             </div>
-            <div class="modal-footer" style="flex-wrap:wrap;">
-                <button type="button" class="btn btn-light" onclick="closeModal('line-modal')">ปิด</button>
-                <button type="button" class="btn btn-navy" onclick="copyLineText()">คัดลอกข้อความ</button>
-                <button type="button" class="btn btn-line" onclick="sendViaLineApp()">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                    <span>เปิดแอป LINE เพื่อส่ง</span>
-                </button>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" onclick="closeModal('gs-modal')">ปิด</button>
+                <button type="button" class="btn btn-navy" onclick="copyAppsScript()">คัดลอกโค้ด Code.gs</button>
             </div>
         </div>
     </div>
@@ -2685,6 +2789,8 @@
             const daysInMonth = new Date(y, m, 0).getDate();
 
             document.getElementById('mr-subtitle').textContent = `ประจำเดือน ${formatThaiMonthYear(ym)}`;
+            const subP2 = document.getElementById('mr-subtitle-p2');
+            if (subP2) subP2.textContent = `สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่ • ประจำเดือน ${formatThaiMonthYear(ym)}`;
 
             const mLogs = logs.filter(l => (l.date || '').startsWith(ym));
             const mInc = incidents.filter(i => (i.date || '').startsWith(ym)).sort((a, b) => a.date.localeCompare(b.date));
@@ -2799,62 +2905,107 @@
                   `</tbody></table>`;
 
             const latestLog = mLogs.sort((a, b) => b.date.localeCompare(a.date))[0];
-            document.getElementById('mr-name-inspector').textContent = latestLog ? `(${latestLog.inspector})` : '(....................................................)';
-            document.getElementById('mr-name-head').textContent = headOfficer.name ? `(${headOfficer.name})` : '(....................................................)';
-            document.getElementById('mr-pos-head').textContent = headOfficer.position || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+            const inspectorLabel = latestLog ? `(${latestLog.inspector})` : '(....................................................)';
+            const headLabel = headOfficer.name ? `(${headOfficer.name})` : '(....................................................)';
+            const headPos = headOfficer.position || 'สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+
+            document.getElementById('mr-name-inspector').textContent = inspectorLabel;
+            document.getElementById('mr-name-head').textContent = headLabel;
+            document.getElementById('mr-pos-head').textContent = headPos;
+
+            const inspP2 = document.getElementById('mr-name-inspector-p2');
+            const headP2 = document.getElementById('mr-name-head-p2');
+            const posP2 = document.getElementById('mr-pos-head-p2');
+            if (inspP2) inspP2.textContent = inspectorLabel;
+            if (headP2) headP2.textContent = headLabel;
+            if (posP2) posP2.textContent = headPos;
         }
 
         async function downloadMonthlyPDF() {
             const ym = `${document.getElementById('mr-year').value}-${document.getElementById('mr-month').value}`;
-            showLoading('กำลังสร้างไฟล์ PDF ขนาด A4 แนวนอน (รองรับหลายหน้า)...');
+            showLoading('กำลังสร้างไฟล์ PDF ขนาด A4 แนวนอน (เว้นขอบกระดาษ)...');
             try {
                 if (document.fonts && document.fonts.ready) {
                     await document.fonts.ready;
                 }
-                const el = document.getElementById('pdfReportCapture');
-                const canvas = await html2canvas(el, {
-                    scale: 2,
-                    useCORS: true,
-                    backgroundColor: '#ffffff',
-                    windowWidth: 1280
-                });
+                const pageElements = [
+                    document.getElementById('pdf-page-1'),
+                    document.getElementById('pdf-page-2')
+                ].filter(Boolean);
 
                 const { jsPDF } = window.jspdf;
                 const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                const pageW = pdf.internal.pageSize.getWidth();
-                const pageH = pdf.internal.pageSize.getHeight();
-                const marginX = 8;
-                const marginTop = 8;
-                const marginBottom = 12;
+                const pageW = pdf.internal.pageSize.getWidth();   // 297 mm
+                const pageH = pdf.internal.pageSize.getHeight();  // 210 mm
+                const marginX = 14;      // ขอบซ้าย-ขวาชัดเจน
+                const marginTop = 12;    // ขอบบนชัดเจน
+                const marginBottom = 14; // ขอบล่างชัดเจนสำหรับเลขหน้า
                 const usableW = pageW - marginX * 2;
                 const usableH = pageH - marginTop - marginBottom;
 
-                const pxPerMm = canvas.width / usableW;
-                const sliceHeightPx = Math.floor(usableH * pxPerMm);
-                const totalPages = Math.max(1, Math.ceil(canvas.height / sliceHeightPx));
+                const renderedPages = [];
+                for (let idx = 0; idx < pageElements.length; idx++) {
+                    const el = pageElements[idx];
+                    const labels = el.querySelectorAll('.pdf-page-label');
+                    labels.forEach(l => l.style.display = 'none');
 
-                for (let page = 0; page < totalPages; page++) {
-                    if (page > 0) pdf.addPage('a4', 'landscape');
+                    const canvas = await html2canvas(el, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        windowWidth: 1200
+                    });
+                    labels.forEach(l => l.style.display = '');
 
-                    const srcY = page * sliceHeightPx;
-                    const srcH = Math.min(sliceHeightPx, canvas.height - srcY);
+                    if (idx === 0) {
+                        // หน้า 1: ย่อให้พอดีภายในกรอบขอบกระดาษ A4 ทั้งกว้างและสูง (ไม่ตกขอบ)
+                        const scaleW = usableW / canvas.width;
+                        const scaleH = usableH / canvas.height;
+                        const scale = Math.min(scaleW, scaleH);
+                        const renderW = canvas.width * scale;
+                        const renderH = canvas.height * scale;
+                        const offsetX = marginX + (usableW - renderW) / 2;
+                        renderedPages.push({
+                            imgData: canvas.toDataURL('image/jpeg', 0.95),
+                            x: offsetX,
+                            y: marginTop,
+                            w: renderW,
+                            h: renderH
+                        });
+                    } else {
+                        // หน้า 2 เป็นต้นไป: ถ้ายาวเกิน 1 หน้าให้ตัดขึ้นหน้าใหม่ต่อกันอัตโนมัติ
+                        const pxPerMm = canvas.width / usableW;
+                        const sliceHeightPx = Math.floor(usableH * pxPerMm);
+                        const subCount = Math.max(1, Math.ceil(canvas.height / sliceHeightPx));
+                        for (let s = 0; s < subCount; s++) {
+                            const srcY = s * sliceHeightPx;
+                            const srcH = Math.min(sliceHeightPx, canvas.height - srcY);
+                            const sliceCanvas = document.createElement('canvas');
+                            sliceCanvas.width = canvas.width;
+                            sliceCanvas.height = srcH;
+                            const ctx = sliceCanvas.getContext('2d');
+                            ctx.fillStyle = '#ffffff';
+                            ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+                            ctx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
+                            renderedPages.push({
+                                imgData: sliceCanvas.toDataURL('image/jpeg', 0.95),
+                                x: marginX,
+                                y: marginTop,
+                                w: usableW,
+                                h: srcH / pxPerMm
+                            });
+                        }
+                    }
+                }
 
-                    const pageCanvas = document.createElement('canvas');
-                    pageCanvas.width = canvas.width;
-                    pageCanvas.height = srcH;
-                    const pCtx = pageCanvas.getContext('2d');
-                    pCtx.fillStyle = '#ffffff';
-                    pCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-                    pCtx.drawImage(canvas, 0, srcY, canvas.width, srcH, 0, 0, canvas.width, srcH);
-
-                    const pageImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
-                    const renderH = srcH / pxPerMm;
-                    pdf.addImage(pageImgData, 'JPEG', marginX, marginTop, usableW, renderH);
-
+                const totalPages = renderedPages.length;
+                renderedPages.forEach((p, i) => {
+                    if (i > 0) pdf.addPage('a4', 'landscape');
+                    pdf.addImage(p.imgData, 'JPEG', p.x, p.y, p.w, p.h);
                     pdf.setFontSize(8.5);
                     pdf.setTextColor(100, 116, 139);
-                    pdf.text(`Page ${page + 1} / ${totalPages}`, pageW - marginX, pageH - 5, { align: 'right' });
-                }
+                    pdf.text(`Page ${i + 1} / ${totalPages}`, pageW - marginX, pageH - 6, { align: 'right' });
+                });
 
                 pdf.save(`Daily_IT_Log_Buayai_${ym}.pdf`);
                 showToast(`ดาวน์โหลดไฟล์ PDF เรียบร้อยแล้ว (${totalPages} หน้า)`, 'success');
@@ -3660,6 +3811,140 @@
                 ? `<a href="${driveUrl}" target="_blank" class="btn btn-navy btn-sm">เปิดรูปใน Google Drive</a>`
                 : '';
             document.getElementById('img-modal').classList.remove('hidden');
+        }
+
+        /* ================= EXPORT SCREENSHOTS AS PNG ================= */
+        function downloadCanvasAsPng(canvas, filename) {
+            const a = document.createElement('a');
+            a.download = filename;
+            a.href = canvas.toDataURL('image/png');
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function captureWithLabelBanner(element, titleText, subText, filename) {
+            const contentCanvas = await html2canvas(element, {
+                scale: 1.5,
+                useCORS: true,
+                backgroundColor: '#d8e2ee',
+                scrollY: -window.scrollY
+            });
+
+            const bannerH = 92;
+            const out = document.createElement('canvas');
+            out.width = Math.max(contentCanvas.width, 960);
+            out.height = contentCanvas.height + bannerH;
+            const ctx = out.getContext('2d');
+
+            ctx.fillStyle = '#d8e2ee';
+            ctx.fillRect(0, 0, out.width, out.height);
+
+            const grad = ctx.createLinearGradient(0, 0, out.width, 0);
+            grad.addColorStop(0, '#0b1f44');
+            grad.addColorStop(1, '#1e3a8a');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, out.width, bannerH);
+
+            ctx.fillStyle = '#f59e0b';
+            ctx.fillRect(0, bannerH - 5, out.width, 5);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 30px Prompt, Sarabun, sans-serif';
+            ctx.fillText(titleText, 28, 42);
+            ctx.fillStyle = '#dbeafe';
+            ctx.font = '500 18px Prompt, Sarabun, sans-serif';
+            ctx.fillText(subText, 28, 72);
+
+            const offsetX = Math.floor((out.width - contentCanvas.width) / 2);
+            ctx.drawImage(contentCanvas, offsetX, bannerH);
+
+            downloadCanvasAsPng(out, filename);
+        }
+
+        async function exportAllScreenshotsPNG() {
+            const waitFrame = ms => new Promise(r => setTimeout(r, ms));
+            const prevActiveBtn = document.querySelector('.tab-btn.active');
+            const prevTab = prevActiveBtn ? prevActiveBtn.dataset.tab : 'form';
+            const orgSub = 'ระบบ Daily IT Monitoring Log — สำนักงานสรรพากรพื้นที่สาขาบัวใหญ่';
+
+            showLoading('กำลังจับภาพหน้าจอเป็นไฟล์ PNG (0/4)...');
+            try {
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
+
+                switchTab('form');
+                window.scrollTo(0, 0);
+                await waitFrame(350);
+                showLoading('กำลังจับภาพหน้าจอ (1/4): หน้าบันทึกประจำวัน...');
+                await captureWithLabelBanner(
+                    document.getElementById('tab-form'),
+                    '1. หน้าแรก — บันทึกเช็คลิสต์ประจำวัน',
+                    orgSub,
+                    '01_Daily_Checklist.png'
+                );
+                await waitFrame(350);
+
+                const targetLog = logs[0] || {
+                    id: 'TMP-PREVIEW',
+                    date: document.getElementById('check-date').value || getTodayStr(),
+                    inspector: document.getElementById('inspector-select').value || DEFAULT_DAILY_INSPECTOR,
+                    savedAt: formatThaiDate(getTodayStr()) + ' ' + getNowTimeStr(),
+                    results: items.map(it => ({
+                        itemId: it.id,
+                        status: (currentChecks[it.id] && currentChecks[it.id].status) || 'normal',
+                        note: (currentChecks[it.id] && currentChecks[it.id].note) || '',
+                        fix: (currentChecks[it.id] && currentChecks[it.id].fix) || '',
+                        followUpStatus: 'resolved',
+                        photo: '',
+                        driveUrl: ''
+                    }))
+                };
+                if (targetLog.id === 'TMP-PREVIEW') logs.unshift(targetLog);
+                openDetailModal(targetLog.id);
+                await waitFrame(350);
+                showLoading('กำลังจับภาพหน้าจอ (2/4): รายงานประจำวัน...');
+                await captureWithLabelBanner(
+                    document.querySelector('#detail-modal .modal-box'),
+                    '2. รายงานผลการตรวจสอบประจำวัน',
+                    orgSub + ` • วันที่ ${formatThaiDate(targetLog.date)}`,
+                    '02_Daily_Report.png'
+                );
+                closeModal('detail-modal');
+                if (targetLog.id === 'TMP-PREVIEW') logs.shift();
+                await waitFrame(350);
+
+                switchTab('monthly');
+                window.scrollTo(0, 0);
+                await waitFrame(350);
+                showLoading('กำลังจับภาพหน้าจอ (3/4): รายงานประจำเดือน...');
+                await captureWithLabelBanner(
+                    document.getElementById('pdfReportCapture'),
+                    '3. รายงานสรุปการตรวจสอบประจำเดือน (A4 แนวนอน)',
+                    orgSub,
+                    '03_Monthly_Report.png'
+                );
+                await waitFrame(350);
+
+                switchTab('history');
+                window.scrollTo(0, 0);
+                await waitFrame(350);
+                showLoading('กำลังจับภาพหน้าจอ (4/4): ประวัติย้อนหลัง...');
+                await captureWithLabelBanner(
+                    document.getElementById('tab-history'),
+                    '4. ประวัติการตรวจสอบย้อนหลัง',
+                    orgSub,
+                    '04_History.png'
+                );
+
+                switchTab(prevTab === 'settings' ? 'form' : prevTab);
+                showToast('ส่งออกภาพหน้าจอทั้งหมด 4 ไฟล์ PNG เรียบร้อยแล้ว', 'success');
+            } catch (err) {
+                showToast('เกิดข้อผิดพลาดในการแคปหน้าจอ PNG', 'error');
+            } finally {
+                hideLoading();
+            }
         }
 
         /* ================= INIT ================= */
